@@ -1,0 +1,11 @@
+# local working data, never committed
+work/
+data/
+checkpoints/
+logs/
+models/
+*.safetensors
+*.gguf
+*.parquet
+*.tar
+__pycache__/
