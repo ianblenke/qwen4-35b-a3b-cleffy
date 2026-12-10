@@ -1,6 +1,6 @@
 # Plan: cleffy, our own Clef-style decision model on Qwen4-35B-A3B
 
-Written 2026-12-05, project started 2026-12-09. Status: phase 0. Follows the Ultravox adapter run (published 2026-12-09).
+Written 2026-12-05, project started 2026-12-09. Status: phase 0 done 2026-12-10; phase 1 planned. Follows the Ultravox adapter run (published 2026-12-09).
 Estimates are unmeasured guesses unless marked "measured".
 
 ## Can it be done?
@@ -52,6 +52,39 @@ Teacher and student do not fit one 96 GB GPU together (about 54 + 70 GB), so lab
 4. Evaluate against the teacher. Proposed pass mark: within 3 points accuracy on each task and
    calibration error no worse than 0.02 above the teacher.
 5. Release on GitHub and Hugging Face; GGUF conversion and a llama.cpp patch.
+
+## Phase 1 plan: training data (draft 2026-12-10, not yet approved)
+
+Teacher choice (from the phase-0 baseline, results/teacher-baseline.md): Clef-flash labels everything; Clef relabels
+only the records where Clef-flash is unsure (top probability under 0.6) or picks a "none of these" option. Emotion-style
+subjective labels are not used as soft targets.
+
+Sources (cards read 2026-12-10; details in docs/datasets.md):
+
+| Source | Records used | Labels kept | Teacher pass |
+|---|---|---|---|
+| tasksource/procedural-typed-decisions (Apache-2.0, rule labels) | 60k of 360k train, stratified over the 18 tasks | exact rule labels | Clef-flash soft labels |
+| n4ze3m/typed-decisions-synth (MIT) | all 6.7k train cases (23k questions) | its gold; drop its own soft labels (overconfident) | Clef-flash |
+| helmo/synthetic-typed-decisions (MIT) | all 9.9k, at low weight | its gold | Clef-flash |
+| Banking77 train (CC BY 4.0) | all 10k | human gold | Clef-flash |
+| CLINC150 `plus` train (CC BY 3.0) | all 15k | human gold | Clef-flash, oos items also Clef |
+| Augmented copies of the above | about 60k | same as the source | same as the source |
+
+Augmentation (as Cloudflare describes): shuffle option order, rename options to neutral ids with the name in the
+description, shuffle field order, and merge 2-4 single questions about one text into one multi-question record.
+Total about 160k records.
+
+Not used: m-lagnajit/calibrated-typed-decisions (built from Banking77/CLINC150, and its source splits are not stated,
+so it may contain our test items); AG News and Emotion (licence); LocalLLaMA/typed-decisions (held-out test).
+
+Held-out evaluation, never trained on: AG News, Emotion, LocalLLaMA/typed-decisions test (400 cases, a different
+teacher's labels, so it measures transfer, not agreement), and the procedural test split. Banking77/CLINC150 test
+splits remain but count as in-distribution.
+
+Cost, from the measured phase-0 speed (Clef-flash 9.4 records/s, Clef 3.8 records/s at batch 8 on one G4): Clef-flash
+on 160k is about 4.7 h, Clef on about 20k is about 1.5 h, so roughly 80 units, perhaps 50 if a larger batch speeds it
+up. The rescore of CLINC150 with the fixed "none of these" description rides along (about 3 units). Spend only after
+approval; one session per teacher, results copied home as they go.
 
 ## Cost (guess)
 

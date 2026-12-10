@@ -22,14 +22,15 @@ TASKS = {
     "banking77": dict(path="PolyAI/banking77", config=None, split="test", text="text", label="label",
                       instructions="Which banking request does this customer message make?"),
     "clinc150": dict(path="clinc/clinc_oos", config="plus", split="test", text="text", label="intent",
-                     instructions="Which intent does this user utterance express? Answer oos if none of the intents applies."),
+                     instructions="Which intent does this user utterance express? Choose the out-of-scope option if none of the listed intents applies.",
+                     descriptions={"oos": "out of scope: none of the listed intents applies"}),
     "emotion": dict(path="dair-ai/emotion", config="split", split="test", text="text", label="label",
                     instructions="Which emotion does this text express?"),
 }
 
 
-def readable(name: str) -> str:
-    return name.replace("_", " ")
+def readable(name: str, overrides: dict | None = None) -> str:
+    return (overrides or {}).get(name, name.replace("_", " "))
 
 
 def main() -> None:
@@ -50,7 +51,7 @@ def main() -> None:
                 gold = names[row[t["label"]]]
                 canonical = {"state": row[t["text"]], "questions": {"label": {
                     "type": "choice", "instructions": t["instructions"],
-                    "criteria": {n: readable(n) for n in names}}}}
+                    "criteria": {n: readable(n, t.get("descriptions")) for n in names}}}}
                 f.write(json.dumps({"id": f"{task}-{i}", "task": task, "variant": "canonical",
                                     "record": canonical, "label": gold}) + "\n")
                 order = names[:]
@@ -58,7 +59,7 @@ def main() -> None:
                 alias = {n: f"opt_{k:03d}" for k, n in enumerate(order)}
                 aliased = {"state": row[t["text"]], "questions": {"label": {
                     "type": "choice", "instructions": t["instructions"],
-                    "criteria": {alias[n]: readable(n) for n in names}}}}
+                    "criteria": {alias[n]: readable(n, t.get("descriptions")) for n in names}}}}
                 f.write(json.dumps({"id": f"{task}-{i}", "task": task, "variant": "aliased",
                                     "record": aliased, "label": alias[gold]}) + "\n")
         print(task, len(idx), "items x 2 variants,", len(names), "labels")
