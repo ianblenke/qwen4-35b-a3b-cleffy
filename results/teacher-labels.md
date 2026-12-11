@@ -85,3 +85,28 @@ their distributions is 0.26.
   the other 53,956 procedural records would take roughly 3–4 G4 hours.
 - **The selected banking77 records look mislabelled or ambiguous.** Both teachers agree with gold on only about 40% of
   them. Check a sample before trusting the gold on these records.
+
+## Second Clef pass (2026-12-11)
+
+Clef then labelled every procedural record it had not seen (53,956 records, 176 min at about 5,150 tokens/s, same
+kept G4). `clef.jsonl` now covers 73,956 records (the first 20,000 plus all procedural), sha256 571ae26e…, and its ids
+match `clef-ids-2.txt` exactly.
+
+Accuracy against hard rule gold on all 214,942 procedural questions:
+
+| Task | Questions | Clef-flash | Clef |
+|---|---|---|---|
+| all procedural | 214,942 | 69.1 | 76.7 |
+| state_perturbation | 11,644 | 57.9 | 78.8 |
+| event_triggered_execution | 11,752 | 50.0 | 62.4 |
+| taxonomy_routing | 11,659 | 63.0 | 76.3 |
+| record_aggregation | 15,199 | 64.0 | 75.3 |
+| policy_under_uncertainty | 4,330 | 71.0 | 82.9 |
+| instruction_execution | 19,216 | 78.8 | 89.2 |
+| arithmetic | 17,007 | 60.2 | 67.5 |
+| graph_navigation | 11,709 | 53.4 | 56.5 |
+| policy_applicability | 11,592 | 58.7 | 56.7 |
+| evidence_sufficiency | 5,748 | 74.6 | 73.9 |
+
+Clef is the better teacher on 16 of the 18 procedural tasks, so every procedural record now trains against Clef's
+distribution. Even so, Clef misses about a quarter of procedural questions, so the gold cross-entropy term stays.
