@@ -97,6 +97,49 @@ def batches_by_budget(items, budget, length):
     return out
 
 
+def forward_split(model, encs, pad, device):
+    """Per-record logits for a list of encoded records; a batch that runs out of GPU memory is split in half.
+    The retry runs after the except block: inside it the failed attempt's tensors are still held by the traceback."""
+    try:
+        return model(collate_records(encs, pad, device))
+    except torch.OutOfMemoryError:
+        if len(encs) == 1:
+            raise
+    torch.cuda.empty_cache()
+    half = len(encs) // 2
+    return forward_split(model, encs[:half], pad, device) + forward_split(model, encs[half:], pad, device)
+
+
+def train_batch(model, b, total_w, a, pad, device, acc):
+    """Forward, loss and backward for batch b, with gradients scaled by 1/total_w (the whole batch's weight).
+    Only the forward and loss are retried after an out-of-memory error, so no gradient is ever half-applied;
+    the halves run one after the other and their gradients add up to the full batch's."""
+    try:
+        logits = model(collate_records([d[1] for d in b], pad, device))
+        loss_sum = 0.0
+        for (rid, enc, targets, w, source), lg in zip(b, logits):
+            rec = 0.0
+            for z, (g, t, sc) in zip(lg, targets):
+                ql, parts = question_loss(z, g.to(device), t.to(device) if t is not None else None, sc, a)
+                rec = rec + ql
+                for k_, v in parts.items():   # summed on the device; read once per log line
+                    acc[k_] = acc[k_] + v.detach() * (w / len(targets))
+            loss_sum = loss_sum + w * rec / len(targets)
+    except torch.OutOfMemoryError:
+        if len(b) == 1:
+            raise
+        loss_sum = None
+    if loss_sum is None:   # out of memory: retry as two halves, outside the except block
+        logits = None
+        torch.cuda.empty_cache()
+        half = len(b) // 2
+        train_batch(model, b[:half], total_w, a, pad, device, acc)
+        train_batch(model, b[half:], total_w, a, pad, device, acc)
+        return
+    (loss_sum / total_w).backward()
+    acc["loss"] = acc["loss"] + loss_sum.detach()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("qwen4"); ap.add_argument("records"); ap.add_argument("labels"); ap.add_argument("eval")
@@ -202,7 +245,7 @@ def main():
         with torch.no_grad():
             rows, losses = [], []
             for b in batches_by_budget(held, a.budget, lambda d: len(d[1].input_ids)):
-                logits = model(collate_records([d[1] for d in b], pad, device))
+                logits = forward_split(model, [d[1] for d in b], pad, device)
                 for (rid, enc, targets, w, source), lg in zip(b, logits):
                     for q, z, (g, t, sc) in zip(enc.questions, lg, targets):
                         g, t = g.to(device), (t.to(device) if t is not None else None)
@@ -228,7 +271,7 @@ def main():
                     erows = []
                     pairs = list(zip(items, eval_enc[task]))
                     for b in batches_by_budget(pairs, a.budget, lambda x: len(x[1].input_ids)):
-                        logits = model(collate_records([e for _, e in b], pad, device))
+                        logits = forward_split(model, [e for _, e in b], pad, device)
                         for (it, e), lg in zip(b, logits):
                             probs = dict(zip(e.questions[0].option_ids, lg[0].float().softmax(-1).tolist()))
                             pred = max(probs, key=probs.get)
@@ -255,24 +298,13 @@ def main():
         b = batches[order[pos]]
         for g_ in opt.param_groups:
             g_["lr"] = lr_at(step)
-        logits = model(collate_records([d[1] for d in b], pad, device))
-        total_w, loss = 0.0, 0.0
-        for (rid, enc, targets, w, source), lg in zip(b, logits):
-            rec = 0.0
-            for z, (g, t, sc) in zip(lg, targets):
-                ql, parts = question_loss(z, g.to(device), t.to(device) if t is not None else None, sc, a)
-                rec = rec + ql
-                for k_, v in parts.items():   # summed on the device; read once per log line
-                    acc[k_] = acc[k_] + v.detach() * (w / len(targets))
-            loss = loss + w * rec / len(targets)
-            total_w += w
-        loss = loss / total_w
+        total_w = sum(d[3] for d in b)
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        train_batch(model, b, total_w, a, pad, device, acc)
         torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0)
         opt.step()
         step += 1
-        acc["loss"] = acc["loss"] + loss.detach() * total_w; acc["n"] += total_w
+        acc["n"] += total_w
         acc["tok"] += sum(len(d[1].input_ids) for d in b)
         now = time.time()
         if now - last_log > 60:
