@@ -148,6 +148,18 @@ Qwen4 has its own vision tower and llama.cpp converts it. Keep the v1 code multi
 hidden states at every position, image positions use token id 248056 for the n-gram lookup (as in the Ultravox work),
 and training data keeps an optional image field. v2 adds image decision data and a teacher pass with images.
 
+### v2 use case: judging a recording of someone using a web app (asked 2026-12-11; not tested)
+
+Treat the recording as a short sequence of keyframes (one per action or large screen change), not as full video, and pair
+them with the action log and, where available, the page text or accessibility tree as the record's state. Typical
+questions: did the step succeed (yes/no), which error is shown (choice), how broken the page looks (score). It rides on the
+v2 image path (same vision tower and head); no separate video path is planned. Open points: Qwen4's reading of small
+screenshot text is untested; we have no screenshot decision data or teacher for it (whether Clef accepts images is
+unchecked); calibration over a long sequence of screens is unmeasured. Recordings of real accounts or household data stay
+local (evaluation only, never Colab or a released dataset); training needs synthetic or public pages. A cheap first step
+after phase 3: a few dozen recordings of a test web app with hand-marked answers, scored with the existing Clef models on
+keyframes. True video (Qwen4 has video tokens and Clef's code has a video placeholder) would be a later v3.
+
 ## Adapting the expert layers (researched 2026-12-05, from fetched pages; not tested by us)
 
 - PEFT `target_parameters` can put LoRA on the packed 3-D expert weights. It rebuilds the whole expert stack's
