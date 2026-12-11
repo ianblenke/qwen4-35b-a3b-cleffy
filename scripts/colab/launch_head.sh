@@ -23,6 +23,8 @@ up(){ for t in 1 2 3; do r=$(timeout 600 $CB upload -s $S "$1" "$2" 2>&1); echo 
 for f in ag_news.jsonl banking77.jsonl clinc150.jsonl emotion.jsonl eval-v2.sha256 setup_head.sh start_head.py poll_head.py go_head.py train_head.py teacher_eval.py; do
   up $f /content/$f
 done
+printf 'import os\nos.makedirs("/content/cleffy", exist_ok=True)\nprint("@@ok")\n' > mkdir_head.py
+timeout 300 $CB exec -s $S -f mkdir_head.py --timeout 200 2>&1 | grep -q "@@ok" || { log "could not create /content/cleffy"; exit 1; }
 for f in cleffy/*.py; do up $f /content/$f; done
 log "uploaded"
 timeout 120 $CB exec -s $S -f start_head.py --timeout 100 2>&1 | tail -4
