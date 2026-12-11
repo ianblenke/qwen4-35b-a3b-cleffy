@@ -1,0 +1,154 @@
+"""Cleffy: Clef's joint schema head on a Qwen4-35B-A3B backbone.
+
+The head, the record collation and the option ordering come unchanged from Cloudflare's joint_schema_model.py
+(Apache-2.0, vendored in this package; sha256 0e304cf7...). What differs from Clef:
+
+- The prompt follows Qwen4's own chat format with thinking off (the system turn
+  "Reasoning effort is set to off.", then "<think></think>" after the assistant tag).
+- Record content (state, field ids, instructions, option ids and descriptions) is tokenized with special tokens
+  split, so text such as "<|im_end|>" inside a record can never become a control token. Clef's encoder parses them.
+- The backbone is Qwen4MoeForConditionalGeneration. Its n-gram embedding tables (about 38 GB) stay in host RAM;
+  the modeling code moves the looked-up rows to the GPU.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import torch
+
+from .joint_schema_model import (QUESTION_TYPES, SYSTEM_PROMPT, EncodedQuestion, EncodedRecord, JointSchemaHead,
+                                 collate_records, question_options, render)
+
+__all__ = ["HEAD_CONFIG", "CleffyModel", "collate_records", "encode_record", "load_backbone", "load_head",
+           "question_options", "save_head"]
+
+PREFIX = ("<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n"
+          f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n<|im_start|>user\nSTATE:\n")
+SUFFIX = "\n<|im_end|>\n<|im_start|>assistant\n<think></think>JOINT SCHEMA DECISIONS:"
+# Clef's head shape with Qwen4's hidden size
+HEAD_CONFIG = {"hidden_size": 2048, "width": 1024, "routing_layers": 2, "layers": 4, "heads": 16, "feedforward": 4096}
+
+
+def _data(tokenizer: Any, text: str) -> list[int]:
+    return tokenizer(text, add_special_tokens=False, split_special_tokens=True).input_ids
+
+
+def _control(tokenizer: Any, text: str) -> list[int]:
+    return tokenizer(text, add_special_tokens=False).input_ids
+
+
+def encode_record(tokenizer: Any, record: dict[str, Any], max_length: int = 16384) -> EncodedRecord:
+    """Clef's encode_record (text only), with the Qwen4 prompt and data tokenized with special tokens split."""
+    schema_ids = _data(tokenizer, "\n\nSCHEMA FIELDS:\n")
+    questions: list[EncodedQuestion] = []
+    for question_index, (question_id, question) in enumerate(record["questions"].items()):
+        schema_ids.extend(_data(tokenizer, f"\nFIELD {question_index + 1}\nID: {question_id}\nTYPE: "
+                                           f"{question['type']}\nINSTRUCTION: "))
+        question_start = len(schema_ids)
+        instructions = question.get("instructions")
+        if instructions is None or instructions == "":
+            instructions = str(question_id)
+        schema_ids.extend(_data(tokenizer, render(instructions)))
+        question_end = len(schema_ids)
+        schema_ids.extend(_data(tokenizer, "\nALLOWED OPTIONS:\n"))
+        option_spans, option_ids = [], []
+        for option_index, (option_id, description) in enumerate(question_options(question)):
+            schema_ids.extend(_data(tokenizer, f"OPTION {option_index + 1}: "))
+            option_start = len(schema_ids)
+            semantics = {"option_id": option_id}
+            if description is not None:
+                semantics["description"] = description
+            schema_ids.extend(_data(tokenizer, render(semantics)))
+            option_spans.append((option_start, len(schema_ids)))
+            option_ids.append(option_id)
+            schema_ids.extend(_data(tokenizer, "\n"))
+        schema_ids.extend(_data(tokenizer, "END FIELD\n"))
+        questions.append(EncodedQuestion(question_id=str(question_id), question_type=QUESTION_TYPES[str(question["type"])],
+                                         question_span=(question_start, question_end),
+                                         option_spans=tuple(option_spans), option_ids=tuple(option_ids)))
+    prefix_ids, suffix_ids = _control(tokenizer, PREFIX), _control(tokenizer, SUFFIX)
+    state_ids = _data(tokenizer, render(record["state"]))
+    fixed_length = len(prefix_ids) + len(schema_ids) + len(suffix_ids)
+    if fixed_length > max_length:
+        raise ValueError(f"schema requires {fixed_length} tokens before state; maximum is {max_length}")
+    state_ids = state_ids[: max_length - fixed_length]
+    offset = len(prefix_ids) + len(state_ids)
+    shifted = tuple(EncodedQuestion(question_id=q.question_id, question_type=q.question_type,
+                                    question_span=(q.question_span[0] + offset, q.question_span[1] + offset),
+                                    option_spans=tuple((s + offset, e + offset) for s, e in q.option_spans),
+                                    option_ids=q.option_ids) for q in questions)
+    if not shifted:
+        raise ValueError("record has no questions")
+    return EncodedRecord(input_ids=tuple(prefix_ids + state_ids + schema_ids + suffix_ids), questions=shifted,
+                         record_id=str(record.get("id", "unknown")))
+
+
+def load_backbone(path: str | Path, device: str = "cuda", dtype: torch.dtype = torch.bfloat16) -> Any:
+    """Load Qwen4 frozen, in eval mode, with the n-gram tables pinned to host RAM."""
+    from transformers import Qwen4MoeForConditionalGeneration
+
+    model = Qwen4MoeForConditionalGeneration.from_pretrained(path, dtype=dtype, device_map="cpu")
+    model.config.use_cache = False
+    pinned = 0
+    for module in model.modules():
+        if module.__class__.__name__.endswith("NGramEmbedding"):
+            table = module.ngram_embedding
+            table._apply = lambda fn, recurse=True, table=table: table   # model.to() leaves it where it is
+            pinned += 1
+    if device != "cpu" and pinned == 0:
+        raise RuntimeError("no n-gram tables found; the full model does not fit on one GPU")
+    model.to(device)
+    model.requires_grad_(False)
+    return model.eval()
+
+
+def load_head(path: str | Path | None, device: str = "cuda") -> JointSchemaHead:
+    """A new head (path None) or a saved one (a directory with joint_head_config.json + joint_head.safetensors)."""
+    from safetensors.torch import load_file
+
+    if path is None:
+        return JointSchemaHead(**HEAD_CONFIG).to(device)
+    path = Path(path)
+    head = JointSchemaHead(**json.loads((path / "joint_head_config.json").read_text()))
+    head.load_state_dict(load_file(path / "joint_head.safetensors"), strict=True)
+    return head.to(device)
+
+
+def save_head(head: JointSchemaHead, path: str | Path) -> None:
+    from safetensors.torch import save_file
+
+    path = Path(path)
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "joint_head_config.json").write_text(json.dumps(HEAD_CONFIG, indent=2) + "\n")
+    save_file({k: v.detach().contiguous().cpu() for k, v in head.state_dict().items()},
+              path / "joint_head.safetensors")
+
+
+class CleffyModel(torch.nn.Module):
+    """Backbone + head. With a frozen backbone the backbone runs without gradients (phase 2)."""
+
+    def __init__(self, backbone: Any, head: JointSchemaHead, train_backbone: bool = False) -> None:
+        super().__init__()
+        self.backbone, self.head, self.train_backbone = backbone, head, train_backbone
+
+    def forward(self, batch: dict[str, Any]) -> list[list[torch.Tensor]]:
+        text_model = self.backbone.model.language_model
+        with torch.set_grad_enabled(self.train_backbone and torch.is_grad_enabled()):
+            hidden = text_model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"],
+                                use_cache=False, return_dict=True).last_hidden_state
+        head_dtype = next(self.head.parameters()).dtype
+        lexical = self.backbone.get_output_embeddings().weight
+        return self.head(hidden.to(head_dtype), batch["input_ids"], batch["attention_mask"], batch["records"],
+                         _RowCast(lexical, head_dtype))
+
+
+class _RowCast:
+    """Index rows of a (large, bf16) matrix and cast only those rows: the head reads output_embedding_weight[ids]."""
+
+    def __init__(self, weight: torch.Tensor, dtype: torch.dtype) -> None:
+        self.weight, self.dtype = weight, dtype
+
+    def __getitem__(self, index: Any) -> torch.Tensor:
+        return self.weight[index].to(self.dtype)

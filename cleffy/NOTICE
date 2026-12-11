@@ -1,0 +1,4 @@
+joint_schema_model.py is copied unchanged from Cloudflare's Clef release (huggingface.co/Cloudflare/clef-flash,
+revision 22b75507; identical in Cloudflare/clef revision 171287b2), sha256
+0e304cf7c6500e8bb59bef7e2afd2c6373f82596dfb3b57d1aa93c175e2dc3a3, licensed under the Apache License 2.0.
+model.py adapts its encode_record for Qwen4 and is otherwise new code.
