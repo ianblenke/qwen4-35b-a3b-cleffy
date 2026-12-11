@@ -5,7 +5,7 @@ CB=$HOME/.local/bin/colab-headless; S=cleffy1; R=$HOME/qwen4-35b-a3b-clef; W=$R/
 log(){ echo "$(date '+%F %T') $*"; }
 mkdir -p "$W"; cd "$W" || exit 1
 # staged beforehand: records.part-*, records.gz.sha256, records.sha256 (from build_train.py), eval-v2-clinc150.jsonl
-cp "$R"/scripts/colab/label/* "$R"/scripts/label.py "$R"/scripts/select_second_teacher.py "$R"/scripts/teacher_eval.py . || exit 1
+cp "$R"/scripts/colab/label/*.py "$R"/scripts/colab/label/*.sh "$R"/scripts/label.py "$R"/scripts/select_second_teacher.py "$R"/scripts/teacher_eval.py . || exit 1
 ls records.part-* records.gz.sha256 records.sha256 eval-v2-clinc150.jsonl >/dev/null || { log "inputs not staged"; exit 1; }
 rm -f resume.part-*
 if ls "$R"/checkpoints/label/out/*.jsonl >/dev/null 2>&1; then
