@@ -11,7 +11,8 @@ ls ag_news.jsonl banking77.jsonl clinc150.jsonl emotion.jsonl eval-v2.sha256 >/d
 cp "$R"/scripts/colab/head/*.py "$R"/scripts/colab/head/*.sh "$R"/scripts/train_head.py "$R"/scripts/teacher_eval.py . || exit 1
 mkdir -p cleffy && cp "$R"/cleffy/*.py cleffy/ || exit 1
 $CB sessions 2>&1 | grep -q $S || { log "no $S runtime; this launcher only reuses the kept one"; exit 1; }
-systemctl --user is-active -q cleffy1-launch || { log "the cleffy1 supervisor is not running"; exit 1; }
+SUP=${SUP:-cleffy1-launch}
+systemctl --user is-active -q "$SUP" || { log "the cleffy1 supervisor ($SUP) is not running"; exit 1; }
 cat > busy.py <<'E'
 import os
 run = open("/content/run.log").read() if os.path.exists("/content/run.log") else ""
