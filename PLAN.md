@@ -1,6 +1,6 @@
 # Plan: cleffy, our own Clef-style decision model on Qwen4-35B-A3B
 
-Written 2026-12-05, project started 2026-12-09. Status: phase 0 done 2026-12-10; phase 1 labelling done 2026-12-11 (results/teacher-labels.md); phase 2 next. Follows the Ultravox adapter run (published 2026-12-09).
+Written 2026-12-05, project started 2026-12-09. Status: phase 0 done 2026-12-10; phase 1 labelling done 2026-12-11 (results/teacher-labels.md); phase 2 done 2026-12-11 (results/phase2-head.md: head alone is 6-20 points short, adapter needed); phase 3 next. Follows the Ultravox adapter run (published 2026-12-09).
 Estimates are unmeasured guesses unless marked "measured".
 
 ## Can it be done?

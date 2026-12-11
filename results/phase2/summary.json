@@ -1,0 +1,132 @@
+{
+ "step": 5516,
+ "heldout": {
+  "loss": 1.1734,
+  "banking77": {
+   "n": 97,
+   "accuracy": 0.8144,
+   "mean_confidence": 0.7045,
+   "ece": 0.1099,
+   "brier": 0.3504,
+   "nll": 0.9486,
+   "teacher_agreement": 0.8247
+  },
+  "clinc150": {
+   "n": 158,
+   "accuracy": 0.9177,
+   "mean_confidence": 0.8496,
+   "ece": 0.0801,
+   "brier": 0.1095,
+   "nll": 0.2802,
+   "teacher_agreement": 0.9177
+  },
+  "helmo": {
+   "n": 36,
+   "accuracy": 0.8611,
+   "mean_confidence": 0.8148,
+   "ece": 0.1609,
+   "brier": 0.1737,
+   "nll": 0.3504,
+   "teacher_agreement": 0.8889
+  },
+  "n4ze3m": {
+   "n": 329,
+   "accuracy": 0.8723,
+   "mean_confidence": 0.7812,
+   "ece": 0.0976,
+   "brier": 0.2024,
+   "nll": 0.3934,
+   "teacher_agreement": 0.8419
+  },
+  "procedural": {
+   "n": 1721,
+   "accuracy": 0.7519,
+   "mean_confidence": 0.6902,
+   "ece": 0.0664,
+   "brier": 0.3368,
+   "nll": 0.6505,
+   "teacher_agreement": 0.7385
+  }
+ },
+ "ag_news": {
+  "canonical": {
+   "n": 500,
+   "accuracy": 0.818,
+   "macro_f1": 0.8215,
+   "mean_confidence": 0.8626,
+   "ece": 0.0725,
+   "brier": 0.2877,
+   "nll": 0.6105
+  },
+  "aliased": {
+   "n": 500,
+   "accuracy": 0.796,
+   "macro_f1": 0.8029,
+   "mean_confidence": 0.8033,
+   "ece": 0.0547,
+   "brier": 0.3061,
+   "nll": 0.5538
+  }
+ },
+ "banking77": {
+  "canonical": {
+   "n": 500,
+   "accuracy": 0.806,
+   "macro_f1": 0.7955,
+   "mean_confidence": 0.7456,
+   "ece": 0.064,
+   "brier": 0.2964,
+   "nll": 0.7764
+  },
+  "aliased": {
+   "n": 500,
+   "accuracy": 0.762,
+   "macro_f1": 0.7502,
+   "mean_confidence": 0.7135,
+   "ece": 0.0606,
+   "brier": 0.3516,
+   "nll": 0.908
+  }
+ },
+ "clinc150": {
+  "canonical": {
+   "n": 500,
+   "accuracy": 0.846,
+   "macro_f1": 0.8557,
+   "mean_confidence": 0.7553,
+   "ece": 0.108,
+   "brier": 0.2624,
+   "nll": 0.7598
+  },
+  "aliased": {
+   "n": 500,
+   "accuracy": 0.864,
+   "macro_f1": 0.8688,
+   "mean_confidence": 0.7572,
+   "ece": 0.1092,
+   "brier": 0.2467,
+   "nll": 0.6693
+  }
+ },
+ "emotion": {
+  "canonical": {
+   "n": 500,
+   "accuracy": 0.548,
+   "macro_f1": 0.4222,
+   "mean_confidence": 0.831,
+   "ece": 0.283,
+   "brier": 0.7287,
+   "nll": 1.8712
+  },
+  "aliased": {
+   "n": 500,
+   "accuracy": 0.518,
+   "macro_f1": 0.4108,
+   "mean_confidence": 0.7862,
+   "ece": 0.2682,
+   "brier": 0.7061,
+   "nll": 1.6739
+  }
+ },
+ "stopped": "done"
+}
