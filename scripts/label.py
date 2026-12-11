@@ -8,7 +8,7 @@ Records are sorted by length and batched up to --budget padded tokens; a batch t
 Resumable: ids already in OUT_JSONL are skipped. Each output line: {"id", "teacher", "probs": {qid: {option: p}}}.
 """
 import argparse, json, os, sys, time
-from multiprocessing import Pool
+import multiprocessing
 
 import torch
 
@@ -52,7 +52,7 @@ def main():
     lines = [l for l in lines if json.loads(l)["id"] not in done]
     global _TOK, _ENC
     _TOK, _ENC = tok, encode_record   # inherited by the forked workers
-    with Pool(min(32, os.cpu_count() or 1)) as pool:
+    with multiprocessing.get_context("fork").Pool(min(32, os.cpu_count() or 1)) as pool:
         todo = pool.map(_encode, lines, chunksize=64)
     del lines
     # load the model only after the workers are gone (no fork after CUDA initialisation)
