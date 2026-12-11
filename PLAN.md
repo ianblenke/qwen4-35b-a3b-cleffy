@@ -86,6 +86,36 @@ on 160k is about 4.7 h, Clef on about 20k is about 1.5 h, so roughly 80 units, p
 up. The rescore of CLINC150 with the fixed "none of these" description rides along (about 3 units). Spend only after
 approval; one session per teacher, results copied home as they go.
 
+## Lessons from open Jev alternatives (researched 2026-12-10, public pages; numbers self-reported unless noted)
+
+Projects read: Kev 9B (Apache-2.0; LoRA + pointer head on Qwen3.5-9B, the closest design to Clef), Laya (Apache-2.0;
+ModernBERT + head, describes an RLCD-style RL step), Nimble (Bespoke Labs; minimal-pair data, licence not stated),
+SemIf/OpenJev (MIT; frozen-model logit readout + temperature), NanoJev (games only), decider-2b (some non-commercial
+training data: do not distil from it), jevmark/CAPS (Apache-2.0; calibration study). Rizzo could not be verified.
+Jev itself is TypeSafe's closed hosted model.
+
+Adopted for phases 2-4 (no extra labelling cost):
+1. Consistency loss between each record and its aliased copy (Kev's `--perm_kl`: order and naming of options should
+   not change the answer). Our aliased copies already pair up.
+2. Ranked probability score for score-type questions alongside the Brier term (partial credit for adjacent levels,
+   as Cloudflare's blog describes for its RL step).
+3. Calibrate after training with one temperature per question type, fitted on a held-out slice of the training
+   records, never on training data (Laya's miscalibration came from fitting on training data; a single temperature
+   beat finer tables and isotonic regression in a third-party reproduction, arXiv 2609.33843).
+4. Evaluation additions: the public Decision Index harness (github.com/apolinario/decision-index, MIT code; rebuild
+   the 0.2.1 edition locally, eval only, never train on it; no score-type questions), Kev's frozen out-of-domain suites
+   (check per-source licences), a contrast-group metric (both members of a minimal pair right), and per-type ECE and
+   Brier against a base-rate baseline.
+
+Deferred: an RL calibration step (in jevmark's study REINFORCE with a Brier/log reward collapsed ordinal accuracy and
+cross-entropy + temperature was not beaten; revisit only if calibration misses the pass mark); contrastive
+minimal-pair data generation (Nimble) and distractor-option insertion (Kev), both need new teacher labels;
+DecisionBank / OpenDecisions (licence not found).
+
+Teacher note: Cloudflare's card gives Clef-flash 66.8 macro-F1 on CLINC150+OOS and 35.6 on RAGTruth (Clef 97.4 / 79.4).
+Our own phase-0 run measured Clef-flash at 97.6 on CLINC150, so the card's number is not reproduced; out-of-scope
+records go to Clef anyway, and hallucination-detection data, if added later, should be labelled by Clef.
+
 ## Cost (guess)
 
 Teacher labelling 30-50 units; head baseline under 20; adapter runs 100-300. Total about 150-400 Colab units.
