@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 2: train a new joint schema head on a frozen Qwen4-35B-A3B.
+"""Phases 2 and 3: train the joint schema head on Qwen4-35B-A3B, frozen (phase 2) or with a LoRA adapter (phase 3).
 
 usage: train_head.py QWEN4_DIR RECORDS_JSONL LABELS_DIR EVAL_DIR OUT_DIR [options]
 
@@ -12,10 +12,14 @@ Loss per question, averaged over a record's questions and weighted by the record
   label-smoothed cross-entropy to gold + kl * KL(teacher || student) + brier * Brier to gold
   + rps * ranked probability score to gold (score questions only).
 
-Resumable: OUT_DIR/ckpt holds the head, optimizer and position; a relaunch continues from it.
+With --lora-rank R > 0 a LoRA adapter on the attention, linear-attention and shared-expert projections of layers
+--lora-from..39 trains with the head (start from a phase-2 head with --head-init). --cons adds a consistency loss between
+each canonical record and its aliased copy (symmetric KL over the option mapping recovered from the descriptions).
+
+Resumable: OUT_DIR/ckpt holds the head, adapter, optimizer and position; a relaunch continues from it.
 Progress goes to stdout; OUT_DIR/summary.json gets the held-out and evaluation-set metrics, OUT_DIR/head the head.
 """
-import argparse, json, math, os, random, sys, time, zlib
+import argparse, collections, json, math, os, random, sys, time, zlib
 import multiprocessing
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,8 +27,10 @@ sys.path[:0] = [os.path.dirname(HERE), HERE]   # the cleffy package and teacher_
 
 import torch
 
-from cleffy.model import CleffyModel, collate_records, encode_record, load_backbone, load_head, save_head
+from cleffy.model import (CleffyModel, add_lora, collate_records, encode_record, load_backbone, load_head,
+                          load_lora, save_head, save_lora)
 from teacher_eval import metrics
+from unseen_metrics import unseen_metrics
 
 _TOK = None
 
@@ -36,6 +42,37 @@ def _encode(line):
 
 def _encode_eval(item):
     return encode_record(_TOK, item["record"])
+
+
+# mate: for an aliased item, (id of its canonical copy, {question id: index that reorders its options into the canonical order,
+# or None when the option ids are identical}); None for everything else
+Item = collections.namedtuple("Item", "rid enc targets weight source mate")
+
+
+def _readable(name):   # the option-name rendering build_train.alias() uses
+    return name.replace("_", " ")
+
+
+def option_index(cq, aq, c_opts, a_opts):
+    """How to reorder an aliased question's options into the canonical order, or False if the two cannot be matched.
+    Returns None when the option ids are the same set (nothing to reorder)."""
+    if set(c_opts) == set(a_opts):
+        return None if list(c_opts) == list(a_opts) else [a_opts.index(o) for o in c_opts]
+    # an aliased option's description is the readable name, "readable name: description", or (when the readable name is
+    # overridden, as for CLINC150's out-of-scope option) the original description; accept a unique match among those
+    cands = collections.defaultdict(list)
+    for name, d in cq["criteria"].items():
+        for c in {_readable(name), d, f"{_readable(name)}: {d}"} - {None}:
+            cands[c].append(name)
+    back = {}
+    for key, d in aq["criteria"].items():
+        hit = cands.get(d, [])
+        if len(hit) != 1 or hit[0] in back:
+            return False
+        back[hit[0]] = key
+    if set(back) != set(c_opts) or len(back) != len(a_opts):
+        return False
+    return [a_opts.index(back[o]) for o in c_opts]
 
 
 def group(rid):
@@ -97,6 +134,42 @@ def batches_by_budget(items, budget, length):
     return out
 
 
+def unit_batches(units, budget):
+    """Batch units (a canonical record with its aliased copy, or one record) by padded size, keeping each unit whole."""
+    size = lambda u: max(len(it.enc.input_ids) for it in u)
+    out, cur, n = [], [], 0
+    for u in sorted(units, key=size):
+        if cur and size(u) * (n + len(u)) > budget:
+            out.append(cur); cur, n = [], 0
+        cur.append(u); n += len(u)
+    if cur:
+        out.append(cur)
+    return out
+
+
+def consistency(items, logits):
+    """Symmetric KL between each aliased item's predictions and its canonical copy's, over matched options.
+    Returns (sum over aliased items of weight * mean over questions, count of such items)."""
+    by_id = {it.rid: (it, lg) for it, lg in zip(items, logits)}
+    total, n = 0.0, 0
+    for it, lg in zip(items, logits):
+        if it.mate is None or it.mate[0] not in by_id:
+            continue
+        c_it, c_lg = by_id[it.mate[0]]
+        c_pos = {q.question_id: i for i, q in enumerate(c_it.enc.questions)}
+        a_pos = {q.question_id: i for i, q in enumerate(it.enc.questions)}
+        terms = []
+        for qid, idx in it.mate[1].items():
+            za, zc = lg[a_pos[qid]].float(), c_lg[c_pos[qid]].float()
+            if idx is not None:
+                za = za[torch.as_tensor(idx, device=za.device)]
+            la, lc = torch.log_softmax(za, -1), torch.log_softmax(zc, -1)
+            terms.append(0.5 * ((lc.exp() * (lc - la)).sum() + (la.exp() * (la - lc)).sum()))
+        if terms:
+            total = total + it.weight * sum(terms) / len(terms); n += 1
+    return total, n
+
+
 def forward_split(model, encs, pad, device):
     """Per-record logits for a list of encoded records; a batch that runs out of GPU memory is split in half.
     The retry runs after the except block: inside it the failed attempt's tensors are still held by the traceback."""
@@ -110,31 +183,37 @@ def forward_split(model, encs, pad, device):
     return forward_split(model, encs[:half], pad, device) + forward_split(model, encs[half:], pad, device)
 
 
-def train_batch(model, b, total_w, a, pad, device, acc):
-    """Forward, loss and backward for batch b, with gradients scaled by 1/total_w (the whole batch's weight).
+def train_batch(model, units, total_w, a, pad, device, acc):
+    """Forward, loss and backward for a batch of units, with gradients scaled by 1/total_w (the whole batch's weight).
     Only the forward and loss are retried after an out-of-memory error, so no gradient is ever half-applied;
-    the halves run one after the other and their gradients add up to the full batch's."""
+    the halves (split between units, so a pair stays together) run one after the other and their gradients add up."""
+    items = [it for u in units for it in u]
     try:
-        logits = model(collate_records([d[1] for d in b], pad, device))
+        logits = model(collate_records([it.enc for it in items], pad, device))
         loss_sum = 0.0
-        for (rid, enc, targets, w, source), lg in zip(b, logits):
+        for it, lg in zip(items, logits):
             rec = 0.0
-            for z, (g, t, sc) in zip(lg, targets):
+            for z, (g, t, sc) in zip(lg, it.targets):
                 ql, parts = question_loss(z, g.to(device), t.to(device) if t is not None else None, sc, a)
                 rec = rec + ql
                 for k_, v in parts.items():   # summed on the device; read once per log line
-                    acc[k_] = acc[k_] + v.detach() * (w / len(targets))
-            loss_sum = loss_sum + w * rec / len(targets)
+                    acc[k_] = acc[k_] + v.detach() * (it.weight / len(it.targets))
+            loss_sum = loss_sum + it.weight * rec / len(it.targets)
+        if a.cons:
+            cons, n_cons = consistency(items, logits)
+            if n_cons:
+                acc["cons"] = acc["cons"] + cons.detach()
+                loss_sum = loss_sum + a.cons * cons
     except torch.OutOfMemoryError:
-        if len(b) == 1:
+        if len(units) == 1:
             raise
         loss_sum = None
     if loss_sum is None:   # out of memory: retry as two halves, outside the except block
         logits = None
         torch.cuda.empty_cache()
-        half = len(b) // 2
-        train_batch(model, b[:half], total_w, a, pad, device, acc)
-        train_batch(model, b[half:], total_w, a, pad, device, acc)
+        half = len(units) // 2
+        train_batch(model, units[:half], total_w, a, pad, device, acc)
+        train_batch(model, units[half:], total_w, a, pad, device, acc)
         return
     (loss_sum / total_w).backward()
     acc["loss"] = acc["loss"] + loss_sum.detach()
@@ -148,7 +227,16 @@ def main():
     ap.add_argument("--budget", type=int, default=32768, help="padded tokens per batch")
     ap.add_argument("--epochs", type=float, default=1.0)
     ap.add_argument("--max-hours", type=float, default=0, help="stop (and save) after this long; 0 = no limit")
-    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--lr", type=float, default=3e-4, help="head learning rate")
+    ap.add_argument("--lora-rank", type=int, default=0, help="0 = frozen backbone (phase 2)")
+    ap.add_argument("--lora-alpha", type=float, default=0, help="default = rank")
+    ap.add_argument("--lora-from", type=int, default=25, help="first adapted layer; the last layer is the last of the model")
+    ap.add_argument("--lora-lr", type=float, default=1e-4)
+    ap.add_argument("--head-init", help="start the head from a saved head directory (the phase-2 head)")
+    ap.add_argument("--backbone-dtype", default="bfloat16", choices=["bfloat16", "float32"],
+                    help="float32 only for CPU smoke tests: bf16 backward is extremely slow on the CPU")
+    ap.add_argument("--unseen", help="build_unseen.py output, scored in the final evaluation")
+    ap.add_argument("--cons", type=float, default=0.0, help="weight of the canonical/aliased consistency loss")
     ap.add_argument("--warmup", type=int, default=200)
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--smoothing", type=float, default=0.05)
@@ -176,10 +264,11 @@ def main():
         lines = f.readlines()
     if a.limit:
         lines = lines[: a.limit]
-    meta = {}
+    meta, qs_by_id = {}, {}
     for line in lines:
         r = json.loads(line)
         meta[r["id"]] = (r["source"], float(r.get("weight", 1.0)), r["gold"])
+        qs_by_id[r["id"]] = r["record"]["questions"]
     teacher = load_labels(a.labels)
     evals = {}
     for task in a.eval_tasks.split(","):
@@ -188,50 +277,88 @@ def main():
             keep = set(sorted({it["id"] for it in items})[: a.eval_limit])
             items = [it for it in items if it["id"] in keep]
         evals[task] = items
+    unseen = [json.loads(l) for l in open(a.unseen)] if a.unseen else []
     with multiprocessing.get_context("fork").Pool(min(32, os.cpu_count() or 1)) as pool:   # before CUDA starts
         encoded = pool.map(_encode, lines, chunksize=64)
         eval_enc = {task: pool.map(_encode_eval, items, chunksize=16) for task, items in evals.items()}
+        unseen_enc = pool.map(_encode_eval, unseen, chunksize=16)
     del lines
+    enc_by_id = dict(encoded)
+    mates, unmatched = {}, 0
+    for rid, enc in enc_by_id.items():
+        if not rid.endswith("-a") or group(rid) not in enc_by_id:
+            continue
+        c_enc, c_qs, a_qs = enc_by_id[group(rid)], qs_by_id[group(rid)], qs_by_id[rid]
+        c_pos = {q.question_id: q for q in c_enc.questions}
+        idxs = {}
+        for q in enc.questions:
+            cq = c_pos.get(q.question_id)
+            idx = option_index(c_qs[q.question_id], a_qs[q.question_id], list(cq.option_ids), list(q.option_ids)) if cq else False
+            if idx is not False:
+                idxs[q.question_id] = idx
+            else:
+                unmatched += 1
+        if idxs:
+            mates[rid] = (group(rid), idxs)
+    del qs_by_id
     data = []
     for rid, enc in encoded:
         source, weight, gold = meta[rid]
-        data.append((rid, enc, make_targets(enc, gold, teacher.get(rid)), weight, source))
-    del encoded, teacher
-    train = [d for d in data if not heldout(d[0], a.heldout)]
-    held = [d for d in data if heldout(d[0], a.heldout)]
+        data.append(Item(rid, enc, make_targets(enc, gold, teacher.get(rid)), weight, source, mates.get(rid)))
+    del encoded, enc_by_id, teacher
+    train = [d for d in data if not heldout(d.rid, a.heldout)]
+    held = [d for d in data if heldout(d.rid, a.heldout)]
     random.Random(a.seed).shuffle(held)
     held = held[: a.heldout_max]
-    n_tok = sum(len(d[1].input_ids) for d in train)
-    print(f"{len(train)} train records ({n_tok} tokens), {len(held)} held out, "
+    n_tok = sum(len(d.enc.input_ids) for d in train)
+    by_rid = {d.rid: d for d in train}
+    units, used = [], set()
+    if a.cons:   # a canonical record and its aliased copy travel together, so their predictions can be compared
+        for d in train:
+            if d.mate is not None and d.mate[0] in by_rid:
+                units.append([by_rid[d.mate[0]], d]); used.update((d.rid, d.mate[0]))
+    units += [[d] for d in train if d.rid not in used]
+    print(f"{len(train)} train records ({n_tok} tokens, {sum(len(u) == 2 for u in units)} canonical/aliased pairs, "
+          f"{unmatched} unmatched aliased questions), {len(held)} held out, "
           f"{sum(len(v) for v in evals.values())} eval items; prepared in {time.time() - t0:.0f} s", flush=True)
 
     device = torch.device(a.device)
     pad = tok.pad_token_id
     t0 = time.time()
-    backbone = load_backbone(a.qwen4, device=a.device)
+    backbone = load_backbone(a.qwen4, device=a.device, dtype=getattr(torch, a.backbone_dtype))
     print(f"backbone loaded in {time.time() - t0:.0f} s", flush=True)
     ckpt = os.path.join(a.out, "ckpt")
-    head = load_head(None, device=a.device).float()
-    model = CleffyModel(backbone, head)
-    opt = torch.optim.AdamW(head.parameters(), lr=a.lr, weight_decay=a.weight_decay)
+    head = load_head(a.head_init, device=a.device).float()
+    groups = [{"params": list(head.parameters()), "lr": a.lr, "base": a.lr, "weight_decay": a.weight_decay}]
+    if a.lora_rank:
+        lora = add_lora(backbone, a.lora_rank, a.lora_alpha or a.lora_rank, a.lora_from)
+        groups.append({"params": lora, "lr": a.lora_lr, "base": a.lora_lr, "weight_decay": 0.0})
+        print(f"LoRA rank {a.lora_rank} on layers {a.lora_from}-{backbone.config.text_config.num_hidden_layers - 1}: {sum(p.numel() for p in lora) / 1e6:.1f} M parameters",
+              flush=True)
+    model = CleffyModel(backbone, head, train_backbone=bool(a.lora_rank))
+    opt = torch.optim.AdamW(groups)
 
-    batches = batches_by_budget(train, a.budget, lambda d: len(d[1].input_ids))
+    batches = unit_batches(units, a.budget)
     total_steps = int(len(batches) * a.epochs)
-    def lr_at(step):
+    def lr_factor(step):
         if step < a.warmup:
-            return a.lr * (step + 1) / a.warmup
+            return (step + 1) / a.warmup
         frac = min(1.0, (step - a.warmup) / max(1, total_steps - a.warmup))
-        return a.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * frac)))
+        return 0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * frac))
 
     step = 0
     if os.path.exists(os.path.join(ckpt, "state.pt")):
         head.load_state_dict(load_head(ckpt, device=a.device).float().state_dict())
+        if a.lora_rank:
+            load_lora(backbone, ckpt)
         st = torch.load(os.path.join(ckpt, "state.pt"), map_location=device, weights_only=False)
         opt.load_state_dict(st["opt"]); step = st["step"]
         print(f"resumed at step {step}", flush=True)
 
     def save_ckpt():
         save_head(head, ckpt + ".tmp")
+        if a.lora_rank:
+            save_lora(backbone, ckpt + ".tmp", a.lora_rank, a.lora_alpha or a.lora_rank, a.lora_from)
         torch.save({"opt": opt.state_dict(), "step": step}, os.path.join(ckpt + ".tmp", "state.pt"))
         if os.path.exists(ckpt):
             os.rename(ckpt, ckpt + ".old")
@@ -240,14 +367,15 @@ def main():
             import shutil; shutil.rmtree(ckpt + ".old")
 
     def evaluate(full):
-        head.eval()
+        head.eval(); backbone.eval()
         res = {"step": step}
         with torch.no_grad():
             rows, losses = [], []
-            for b in batches_by_budget(held, a.budget, lambda d: len(d[1].input_ids)):
-                logits = forward_split(model, [d[1] for d in b], pad, device)
-                for (rid, enc, targets, w, source), lg in zip(b, logits):
-                    for q, z, (g, t, sc) in zip(enc.questions, lg, targets):
+            for b in batches_by_budget(held, a.budget, lambda d: len(d.enc.input_ids)):
+                logits = forward_split(model, [d.enc for d in b], pad, device)
+                for it, lg in zip(b, logits):
+                    source = it.source
+                    for q, z, (g, t, sc) in zip(it.enc.questions, lg, it.targets):
                         g, t = g.to(device), (t.to(device) if t is not None else None)
                         losses.append(question_loss(z, g, t, sc, a)[0].item())
                         p = torch.softmax(z.float(), -1)
@@ -280,16 +408,30 @@ def main():
                                           "label_desc": crit[it["label"]], "pred_desc": crit[pred], "probs": probs})
                     res[task] = {v: metrics([r for r in erows if r["variant"] == v]) for v in ("canonical", "aliased")}
                     print(f"eval {task}: " + json.dumps(res[task]), flush=True)
+                if unseen:
+                    urows = []
+                    for b in batches_by_budget(list(zip(unseen, unseen_enc)), a.budget, lambda x: len(x[1].input_ids)):
+                        logits = forward_split(model, [e for _, e in b], pad, device)
+                        for (r, e), lg in zip(b, logits):
+                            for q, z in zip(e.questions, lg):
+                                urows.append({"source": r["source"], "gold": r["gold"][q.question_id],
+                                              "probs": dict(zip(q.option_ids, z.float().softmax(-1).tolist()))})
+                    res["unseen"] = unseen_metrics(urows)
+                    print("unseen: " + json.dumps({k: v for k, v in res["unseen"].items() if k.endswith("/ALL") or k.startswith("localllama")}), flush=True)
         head.train()
+        if a.lora_rank:
+            backbone.train()
         print("EVAL " + json.dumps(res), flush=True)
         with open(os.path.join(a.out, "evals.jsonl"), "a") as f:
             f.write(json.dumps(res) + "\n")
         return res
 
     head.train()
+    if a.lora_rank:
+        backbone.train()   # enables gradient checkpointing in the adapted layers
     step0 = step
     t_start = last_log = last_ckpt = last_eval = time.time()
-    acc = {"loss": 0.0, "ce": 0.0, "kl": 0.0, "brier": 0.0, "rps": 0.0, "n": 0, "tok": 0}
+    acc = {"loss": 0.0, "ce": 0.0, "kl": 0.0, "brier": 0.0, "rps": 0.0, "cons": 0.0, "n": 0, "tok": 0}
     stopped = "done"
     while step < total_steps:
         epoch, pos = divmod(step, len(batches))
@@ -297,20 +439,21 @@ def main():
         random.Random(a.seed + epoch).shuffle(order)
         b = batches[order[pos]]
         for g_ in opt.param_groups:
-            g_["lr"] = lr_at(step)
-        total_w = sum(d[3] for d in b)
+            g_["lr"] = g_["base"] * lr_factor(step)
+        total_w = sum(it.weight for u in b for it in u)
         opt.zero_grad(set_to_none=True)
         train_batch(model, b, total_w, a, pad, device, acc)
-        torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0)
+        torch.nn.utils.clip_grad_norm_([p for g_ in groups for p in g_["params"]], 1.0)
         opt.step()
         step += 1
         acc["n"] += total_w
-        acc["tok"] += sum(len(d[1].input_ids) for d in b)
+        acc["tok"] += sum(len(it.enc.input_ids) for u in b for it in u)
         now = time.time()
         if now - last_log > 60:
             n = max(acc["n"], 1e-9)
-            print(f"step {step}/{total_steps} " + " ".join(f"{k} {float(acc[k]) / n:.4f}" for k in ("loss", "ce", "kl", "brier", "rps"))
-                  + f" lr {lr_at(step):.2e} {acc['tok'] / (now - last_log):.0f} tok/s "
+            print(f"step {step}/{total_steps} " + " ".join(f"{k} {float(acc[k]) / n:.4f}" for k in ("loss", "ce", "kl", "brier", "rps", "cons"))
+                  + f" lr {opt.param_groups[0]['base'] * lr_factor(step):.2e} {acc['tok'] / (now - last_log):.0f} tok/s "
+                  + (f"mem {torch.cuda.max_memory_allocated() / 2**30:.0f}G " if torch.cuda.is_available() else "")
                   + f"eta {(total_steps - step) * (now - t_start) / max(1, step - step0) / 60:.0f} min", flush=True)
             acc = dict.fromkeys(acc, 0.0); last_log = now
         if now - last_ckpt > a.ckpt_every * 60:
@@ -322,6 +465,8 @@ def main():
             break
     save_ckpt()
     save_head(head, os.path.join(a.out, "head"))
+    if a.lora_rank:
+        save_lora(backbone, os.path.join(a.out, "lora"), a.lora_rank, a.lora_alpha or a.lora_rank, a.lora_from)
     res = evaluate(full=True)
     res["stopped"] = stopped
     json.dump(res, open(os.path.join(a.out, "summary.json"), "w"), indent=1)

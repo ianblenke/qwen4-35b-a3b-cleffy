@@ -21,8 +21,8 @@ import torch
 from .joint_schema_model import (QUESTION_TYPES, SYSTEM_PROMPT, EncodedQuestion, EncodedRecord, JointSchemaHead,
                                  collate_records, question_options, render)
 
-__all__ = ["HEAD_CONFIG", "CleffyModel", "collate_records", "encode_record", "load_backbone", "load_head",
-           "question_options", "save_head"]
+__all__ = ["HEAD_CONFIG", "CleffyModel", "add_lora", "collate_records", "encode_record", "load_backbone", "load_head",
+           "load_lora", "question_options", "save_head", "save_lora"]
 
 PREFIX = ("<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n"
           f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n<|im_start|>user\nSTATE:\n")
@@ -124,6 +124,50 @@ def save_head(head: JointSchemaHead, path: str | Path) -> None:
     (path / "joint_head_config.json").write_text(json.dumps(HEAD_CONFIG, indent=2) + "\n")
     save_file({k: v.detach().contiguous().cpu() for k, v in head.state_dict().items()},
               path / "joint_head.safetensors")
+
+
+def add_lora(backbone: Any, rank: int, alpha: float, first_layer: int = 25) -> list[torch.nn.Parameter]:
+    """LoRA on the attention, linear-attention and shared-expert projections of layers first_layer..last, in place
+    (no wrapper class), in float32, with gradient checkpointing on. The packed routed-expert weights stay untouched.
+    Returns the trainable adapter parameters."""
+    from peft import LoraConfig, inject_adapter_in_model
+
+    layers = "|".join(str(i) for i in range(first_layer, backbone.config.text_config.num_hidden_layers))
+    pattern = (rf".*language_model\.layers\.({layers})\.(linear_attn\.(in_proj_qkv|in_proj_z|out_proj)"
+               r"|self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.shared_expert\.(gate_proj|up_proj|down_proj))")
+    inject_adapter_in_model(LoraConfig(r=rank, lora_alpha=alpha, target_modules=pattern, lora_dropout=0.0), backbone)
+    params = [p for n, p in backbone.named_parameters() if "lora_" in n]
+    if not params:
+        raise RuntimeError("the LoRA pattern matched no module")
+    for p in params:
+        p.data = p.data.float()
+        p.requires_grad_(True)
+    backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    return params
+
+
+def save_lora(backbone: Any, path: str | Path, rank: int, alpha: float, first_layer: int) -> None:
+    from safetensors.torch import save_file
+
+    path = Path(path)
+    path.mkdir(parents=True, exist_ok=True)
+    save_file({n: p.detach().contiguous().cpu() for n, p in backbone.named_parameters() if "lora_" in n},
+              path / "lora.safetensors")
+    (path / "lora_config.json").write_text(json.dumps({"rank": rank, "alpha": alpha, "first_layer": first_layer}) + "\n")
+
+
+def load_lora(backbone: Any, path: str | Path) -> None:
+    """Load adapter weights saved by save_lora into a backbone that add_lora has already set up."""
+    from safetensors.torch import load_file
+
+    saved = load_file(Path(path) / "lora.safetensors")
+    names = {n for n, _ in backbone.named_parameters() if "lora_" in n}
+    if set(saved) != names:
+        raise RuntimeError(f"adapter mismatch: {len(set(saved) ^ names)} differing parameter names")
+    with torch.no_grad():
+        for n, p in backbone.named_parameters():
+            if n in saved:
+                p.copy_(saved[n].to(p.device, p.dtype))
 
 
 class CleffyModel(torch.nn.Module):
