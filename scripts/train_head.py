@@ -233,6 +233,9 @@ def main():
     ap.add_argument("--lora-from", type=int, default=25, help="first adapted layer; the last layer is the last of the model")
     ap.add_argument("--lora-lr", type=float, default=1e-4)
     ap.add_argument("--head-init", help="start the head from a saved head directory (the phase-2 head)")
+    ap.add_argument("--lora-init", help="start the adapter from a saved adapter directory (needs the same rank and --lora-from)")
+    ap.add_argument("--order-seed", type=int, help="seed of the batch order only (default --seed; --seed also picks the held-out slice)")
+    ap.add_argument("--save-probs", action="store_true", help="write every scored item's probabilities to OUT_DIR/probs.jsonl at the final evaluation")
     ap.add_argument("--backbone-dtype", default="bfloat16", choices=["bfloat16", "float32"],
                     help="float32 only for CPU smoke tests: bf16 backward is extremely slow on the CPU")
     ap.add_argument("--unseen", help="build_unseen.py output, scored in the final evaluation")
@@ -333,6 +336,8 @@ def main():
     if a.lora_rank:
         lora = add_lora(backbone, a.lora_rank, a.lora_alpha or a.lora_rank, a.lora_from)
         groups.append({"params": lora, "lr": a.lora_lr, "base": a.lora_lr, "weight_decay": 0.0})
+        if a.lora_init:
+            load_lora(backbone, a.lora_init)
         print(f"LoRA rank {a.lora_rank} on layers {a.lora_from}-{backbone.config.text_config.num_hidden_layers - 1}: {sum(p.numel() for p in lora) / 1e6:.1f} M parameters",
               flush=True)
     model = CleffyModel(backbone, head, train_backbone=bool(a.lora_rank))
@@ -369,6 +374,7 @@ def main():
     def evaluate(full):
         head.eval(); backbone.eval()
         res = {"step": step}
+        dump = []   # per-item probabilities for --save-probs (final evaluation only)
         with torch.no_grad():
             rows, losses = [], []
             for b in batches_by_budget(held, a.budget, lambda d: len(d.enc.input_ids)):
@@ -386,6 +392,7 @@ def main():
                             rows.append({"source": source.split("/")[0], "label": lab, "pred": pred, "label_desc": lab,
                                          "pred_desc": pred, "probs": dict(zip(opts, p.tolist())),
                                          "teacher_agree": None if t is None else int(t.argmax()) == int(p.argmax())})
+            dump += [{"set": "heldout", "source": r["source"], "label": r["label"], "probs": r["probs"]} for r in rows]
             res["heldout"] = {"loss": round(sum(losses) / max(1, len(losses)), 4)}
             for src in sorted({r["source"] for r in rows}):
                 sub = [r for r in rows if r["source"] == src]
@@ -406,6 +413,7 @@ def main():
                             crit = it["record"]["questions"]["label"]["criteria"]
                             erows.append({"variant": it["variant"], "label": it["label"], "pred": pred,
                                           "label_desc": crit[it["label"]], "pred_desc": crit[pred], "probs": probs})
+                    dump += [{"set": "eval", "task": task, "variant": r["variant"], "label": r["label"], "probs": r["probs"]} for r in erows]
                     res[task] = {v: metrics([r for r in erows if r["variant"] == v]) for v in ("canonical", "aliased")}
                     print(f"eval {task}: " + json.dumps(res[task]), flush=True)
                 if unseen:
@@ -416,11 +424,16 @@ def main():
                             for q, z in zip(e.questions, lg):
                                 urows.append({"source": r["source"], "gold": r["gold"][q.question_id],
                                               "probs": dict(zip(q.option_ids, z.float().softmax(-1).tolist()))})
+                    dump += [{"set": "unseen", "source": r["source"], "gold": r["gold"], "probs": r["probs"]} for r in urows]
                     res["unseen"] = unseen_metrics(urows)
                     print("unseen: " + json.dumps({k: v for k, v in res["unseen"].items() if k.endswith("/ALL") or k.startswith("localllama")}), flush=True)
         head.train()
         if a.lora_rank:
             backbone.train()
+        if a.save_probs and full:
+            with open(os.path.join(a.out, "probs.jsonl"), "w") as f:
+                for d in dump:
+                    f.write(json.dumps(d) + "\n")
         print("EVAL " + json.dumps(res), flush=True)
         with open(os.path.join(a.out, "evals.jsonl"), "a") as f:
             f.write(json.dumps(res) + "\n")
@@ -436,7 +449,7 @@ def main():
     while step < total_steps:
         epoch, pos = divmod(step, len(batches))
         order = list(range(len(batches)))
-        random.Random(a.seed + epoch).shuffle(order)
+        random.Random((a.seed if a.order_seed is None else a.order_seed) + epoch).shuffle(order)
         b = batches[order[pos]]
         for g_ in opt.param_groups:
             g_["lr"] = g_["base"] * lr_factor(step)

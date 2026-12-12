@@ -86,14 +86,36 @@ between canonical and aliased, and Emotion was within noise.
 - **Against the pass bar (within 3 points of the teacher and 0.02 ECE) it passes on CLINC150 and Emotion, misses narrowly on AG
   News (3.6 to 4.0 points) and misses clearly on Banking77 (5.0 to 6.4 points).** ECE is within 0.02 of Clef-flash on all four
   eval-v2 tasks (0.01 to 0.015 gaps).
-- **Calibration on the procedural families is the weak point**: ECE 0.095 to 0.109 against 0.04 to 0.06 for the teachers. The
-  student is under-confident there (mean confidence 0.78 against 0.89 accuracy). Fitting a temperature per question type should
-  help, and has not been done: it needs the per-item probabilities, which this run did not save.
+- **Calibration on the procedural families was the weak point**: ECE 0.095 to 0.109 against 0.04 to 0.06 for the teachers. The
+  student is under-confident there (mean confidence 0.78 against 0.89 accuracy). A per-family temperature fixes it (below).
 - **Banking77's remaining gap is the 77 close intents.** More training would probably narrow it (the run stopped at 97% of an
   epoch, with held-out loss still falling: 0.737 at step 8,484, 0.728 at 9,208), and a second epoch is the obvious next experiment.
 
+## Temperature fit (probabilities saved by re-scoring the final weights; same accuracy as above)
+
+`scripts/fit_temperature.py` rescales each item's probabilities as p^(1/T) and fits T on the held-out training records
+(never trained on) by negative log-likelihood, per source. `results/phase3/temperatures.json` has every number.
+
+| Source (T) | Slice scored | ECE before | ECE after | Clef-flash ECE |
+|---|---|---|---|---|
+| procedural (0.55) | unseen procedural, 6,481 | 0.109 | **0.010** | 0.057 |
+| Banking77 (0.90) | eval-v2 canonical / aliased | 0.050 / 0.048 | **0.022 / 0.030** | 0.037 / 0.046 |
+| CLINC150 (0.75) | eval-v2 canonical / aliased | 0.052 / 0.056 | **0.026 / 0.034** | 0.070 / 0.074 (baseline table) |
+
+Accuracy does not change under a temperature, and NLL improves in each row. The fit slices are small for Banking77 (97
+questions) and CLINC150 (158), and they still transferred to the 500-item eval-v2 sets.
+
+**One global temperature is wrong.** The pooled held-out fit gives T = 0.60, which makes AG News (ECE 0.047 to 0.103),
+Emotion (0.196 to 0.310) and the localllama set (0.046 to 0.075) worse. The student is under-confident on the training
+families and already calibrated or over-confident elsewhere. So a temperature belongs to a task family, and a family
+without a held-out fit (AG News, Emotion, localllama-style questions) keeps T = 1.
+
+With per-family temperatures, calibration meets the bar (within 0.02 of the teacher) on every family that has a fit, and is
+better than the teachers on Banking77 and CLINC150. This leaves accuracy as the open gap: AG News (3.6 to 4.0 points) and
+Banking77 (5.0 to 6.4 points).
+
 ## Next
 
-1. Temperature fitting on the held-out slice (needs a short scoring run that saves per-item probabilities).
-2. Decide whether a second epoch is worth another G4 run, given the Banking77 gap. This is paid work and needs approval.
+1. Temperature fitting is done (above). A deployed model needs a way to know a question's family; see the serving work.
+2. A second pass over the data from these weights, to close the accuracy gap (approved 2026-12-12; results will go in a new section).
 3. Convert the head and LoRA for serving and test them with Qwen4 in llama.cpp.
