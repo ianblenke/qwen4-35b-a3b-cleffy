@@ -3,12 +3,14 @@
 stuck or over the cap. Outputs land in checkpoints/label/ (out/ holds the jsonl files, label-out.tgz the archive)."""
 import json, os, subprocess, sys, time
 
-CB, S = os.path.expanduser("~/.local/bin/colab-headless"), "cleffy1"
+CB, S = os.path.expanduser("~/.local/bin/colab-headless"), os.environ.get("SESSION", "cleffy1")
 ROOT = os.path.expanduser("~/qwen4-35b-a3b-clef")
-WORK, OUT = f"{ROOT}/work/label", f"{ROOT}/checkpoints/label"
+# WORK holds pack.py (and cmd.py); OUT receives the fetched outputs. A later session passes its own folders.
+WORK = f"{ROOT}/{os.environ.get('WORK_DIR', 'work/label')}"
+OUT = f"{ROOT}/{os.environ.get('OUT_DIR', 'checkpoints/label')}"
 os.makedirs(OUT, exist_ok=True)
 POLL, STALL = 180, 30 * 60
-CAP = float(os.environ.get("CAP_H", "24")) * 3600
+CAP = float(os.environ.get("CAP_H", "23")) * 3600   # Colab ends a runtime about 24 h after allocation
 # The G4 is hard to get, so by default a finished or failed run keeps the runtime for the next attempt
 # (the supervisor keeps polling, which also keeps the session active). KEEP=0 restores stop-on-finish.
 KEEP = os.environ.get("KEEP", "1") == "1"
