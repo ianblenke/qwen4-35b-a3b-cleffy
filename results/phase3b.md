@@ -67,7 +67,7 @@ As before, one global temperature would make AG News (0.055 to 0.106), Emotion (
 - **So the bar is close but not met on Banking77, and aliased AG News is a hair over.** The remaining gaps (0.2 to 1.2 points over the
   line) are small against the noise of a 500-item eval, where one accuracy has a standard error of about 1.6 points, so this
   eval cannot separate them from the bar. A third pass would probably gain less than this one did (my guess: held-out loss
-  moved only 0.037 and the learning rate was already near its floor). The decision for you is whether within about 4 points on
-  Banking77 is acceptable for the swap or whether to spend more training on it.
+  moved only 0.037 and the learning rate was already near its floor). Decision (2026-12-13): within about 4 points on Banking77 is
+  accepted, and there is no further training pass for this version.
 - **Model choice is unchanged:** this checkpoint, with per-family temperatures, is the one to serve. Phase 3 weights stay as
   the fallback.

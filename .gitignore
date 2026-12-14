@@ -9,3 +9,9 @@ models/
 *.parquet
 *.tar
 __pycache__/
+
+# release staging: only the model card, licence and checksums are tracked (weights and the code copy are staged for upload)
+release/hf/*
+!release/hf/README.md
+!release/hf/LICENSE
+!release/hf/SHA256SUMS

@@ -1,7 +1,8 @@
 # qwen4-35b-a3b-cleffy
 
-**Status: in progress, nothing trained yet.** Weights will be published on Hugging Face as open weights when the
-model passes its evaluation gate.
+**Status: phase 3b released as v1 (2026-12).** Text-only; images are planned for v2. It is within 0.4 to 4.2 points of its
+teacher on four public tasks and misses our own pass mark on Banking77 and aliased AG News: see `results/phase3b.md` and the
+model card. Weights (LoRA, head, a llama.cpp adapter) are on Hugging Face as open weights.
 
 cleffy is our own Clef-style decision model on **Qwen4-35B-A3B**: given a record and a typed question (choice,
 yes/no, number, ...), it returns calibrated probabilities over the answer options instead of free text. It follows
@@ -28,5 +29,5 @@ See [PLAN.md](PLAN.md). Phases, each with a gate before the next spend:
 - Every training and evaluation dataset's licence is checked before use and recorded in `docs/datasets.md`.
 
 ## License
-Code: MIT. Model weights (when released): Apache-2.0, following Qwen4-35B-A3B and Cloudflare Clef (both Apache-2.0).
+Code: MIT (`LICENSE`). Model weights: Apache-2.0 (`release/hf/LICENSE`), following Qwen4-35B-A3B and Cloudflare Clef (both Apache-2.0).
 See `ATTRIBUTION.md`.
