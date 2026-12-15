@@ -1,6 +1,6 @@
 # Plan: cleffy, our own Clef-style decision model on Qwen4-35B-A3B
 
-Written 2026-12-05, project started 2026-12-09. Status: phase 0 done 2026-12-10; phase 1 labelling done 2026-12-11 (results/teacher-labels.md); phase 2 done 2026-12-11 (results/phase2-head.md: head alone is 6-20 points short, adapter needed); phase 3 next. Follows the Ultravox adapter run (published 2026-12-09).
+Written 2026-12-05, project started 2026-12-09. Status (v2 started 2026-12-14, see "v2 plan" below): phase 0 done 2026-12-10; phase 1 labelling done 2026-12-11 (results/teacher-labels.md); phase 2 done 2026-12-11 (results/phase2-head.md: head alone is 6-20 points short, adapter needed); phase 3 next. Follows the Ultravox adapter run (published 2026-12-09).
 Estimates are unmeasured guesses unless marked "measured".
 
 ## Can it be done?
@@ -147,6 +147,36 @@ Name: cleffy (our own take on Clef, not an official Clef training). Text only fi
 Qwen4 has its own vision tower and llama.cpp converts it. Keep the v1 code multimodal-ready: the head reads
 hidden states at every position, image positions use token id 248056 for the n-gram lookup (as in the Ultravox work),
 and training data keeps an optional image field. v2 adds image decision data and a teacher pass with images.
+
+### v2 plan (2026-12-14; user approved Colab spend and an unattended run). RESULT: results/v2.md (trained, scored, not yet released)
+
+Findings before starting (free, read-only): both teachers we hold (Clef 27B, Clef-flash 9B) are `Qwen3_5ForConditionalGeneration`
+with a vision tower and processor, so they can label image records; Cloudflare publishes no image evaluation and its training data
+is synthetic and unreleased. Public image-decision data is mostly unusable for an Apache-2.0 release (ScienceQA non-commercial and
+share-alike, Mind2Web OPEN-RAIL, GUIrilla non-commercial; not all licences checked), so v2 trains on data we generate ourselves.
+
+Data (`scripts/build_v2.py`, pure PIL, deterministic, generated on the runtime): (txt) a v1 training record whose state is rendered
+as a picture, with the same gold and teacher targets (about 14k); (ui) synthetic screens (forms, login, error pages, dashboards,
+dialogs, loading and empty states) with exact gold: did the action succeed, which kind of screen, how broken (about 14k); (vis)
+procedural shapes: dominant colour/shape, count, presence, position of the largest (about 7k). Replay: about 16k v1 text records
+(whole canonical/aliased groups, `scripts/mix_v2.py`) so the text path does not drift. Evaluation (`eval-v2img`): ui and visual
+held-out sets, plus the four v1 tasks rendered as images, next to the unchanged text eval-v2.
+
+Training: continue from the phase-3b head and adapter (rank 256 on layers 25-39), vision tower frozen, 1 epoch, same loss. The trainer
+now routes records with images through the full model (`cleffy/model.py`: placeholders from the processor's grid, pixel values loaded
+per batch; image tokens 248056, start 248053, end 248054; mm_token_type_ids for 3D positions). Teacher reference: Clef-flash and Clef
+scored on the same image eval sets (`scripts/teacher_eval_img.py`). Launcher: `scripts/colab/v2/launch_v2.sh` (session cleffy5, a G4;
+smoke test first, then the full run; the checkpoint is copied home every 2 hours).
+
+Gates: text regression on eval-v2 no worse than 1 point against phase 3b; image tasks within 3 points of the teachers (or above
+them where gold is exact); calibration error within 0.02 on the image sets after a per-family temperature fit. Not covered by v2:
+real screenshots and photos (our data is synthetic; a small hand-labelled real set is the next check), video, any private data.
+
+Free probe (CPU host, 2026-12-14, `scripts/v2_image_probe.py`, aggregates only; AG News items are not published): Clef-flash scored
+60 AG News items as text and as a rendered picture of the same text with an empty text state: accuracy 88.3% both ways, same answer on
+96.7%, mean confidence 85.0% vs 85.7%, mean probability of the gold label 79.2% vs 79.1%, about 100 extra tokens per image. So the
+teacher reads rendered text through its vision tower as well as it reads text, which supports using text-state labels for the
+rendered-text family. Two Banking77 items also matched (too slow on CPU for more).
 
 ### v2 use case: judging a recording of someone using a web app (asked 2026-12-11; not tested)
 

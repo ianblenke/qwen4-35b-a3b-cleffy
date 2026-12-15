@@ -1,0 +1,57 @@
+{
+ "model": "models/clef",
+ "ui": {
+  "n": 300,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "mean_confidence": 0.947,
+  "ece": 0.053,
+  "brier": 0.0088,
+  "nll": 0.0569
+ },
+ "visual": {
+  "n": 300,
+  "accuracy": 0.8267,
+  "macro_f1": 1.0,
+  "mean_confidence": 0.8644,
+  "ece": 0.0525,
+  "brier": 0.248,
+  "nll": 0.4729
+ },
+ "ag_news_img": {
+  "n": 250,
+  "accuracy": 0.9,
+  "macro_f1": 0.9057,
+  "mean_confidence": 0.9089,
+  "ece": 0.0409,
+  "brier": 0.1679,
+  "nll": 0.3429
+ },
+ "banking77_img": {
+  "n": 250,
+  "accuracy": 0.956,
+  "macro_f1": 0.9426,
+  "mean_confidence": 0.9148,
+  "ece": 0.0456,
+  "brier": 0.0825,
+  "nll": 0.2163
+ },
+ "clinc150_img": {
+  "n": 250,
+  "accuracy": 0.968,
+  "macro_f1": 0.964,
+  "mean_confidence": 0.9356,
+  "ece": 0.0544,
+  "brier": 0.0552,
+  "nll": 0.1553
+ },
+ "emotion_img": {
+  "n": 250,
+  "accuracy": 0.568,
+  "macro_f1": 0.4863,
+  "mean_confidence": 0.7668,
+  "ece": 0.2115,
+  "brier": 0.6269,
+  "nll": 1.3174
+ }
+}

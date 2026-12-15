@@ -13,6 +13,7 @@ The head, the record collation and the option ordering come unchanged from Cloud
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -22,13 +23,69 @@ from .joint_schema_model import (QUESTION_TYPES, SYSTEM_PROMPT, EncodedQuestion,
                                  collate_records, question_options, render)
 
 __all__ = ["HEAD_CONFIG", "CleffyModel", "add_lora", "collate_records", "encode_record", "load_backbone", "load_head",
-           "load_lora", "question_options", "save_head", "save_lora"]
+           "load_lora", "question_options", "save_head", "save_lora", "set_image_processor"]
 
 PREFIX = ("<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n"
           f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n<|im_start|>user\nSTATE:\n")
 SUFFIX = "\n<|im_end|>\n<|im_start|>assistant\n<think></think>JOINT SCHEMA DECISIONS:"
 # Clef's head shape with Qwen4's hidden size
 HEAD_CONFIG = {"hidden_size": 2048, "width": 1024, "routing_layers": 2, "layers": 4, "heads": 16, "feedforward": 4096}
+
+
+# Qwen4 image tokens (config.json: image_token_id, vision_start_token_id, vision_end_token_id)
+IMAGE_TOKEN, VISION_START, VISION_END = 248056, 248053, 248054
+_IMAGE_PROCESSOR: Any = None
+
+
+def set_image_processor(processor: Any) -> None:
+    """The Qwen4 image processor (transformers AutoImageProcessor on the model directory), used for records with images."""
+    global _IMAGE_PROCESSOR
+    _IMAGE_PROCESSOR = processor
+
+
+def open_image(ref: Any) -> Any:
+    """A PIL image from a path (relative paths resolve under $CLEFFY_IMAGE_ROOT), bytes, or an image object."""
+    from PIL import Image
+    if isinstance(ref, (str, os.PathLike)):
+        ref = os.path.join(os.environ.get("CLEFFY_IMAGE_ROOT", ""), str(ref))
+        with Image.open(ref) as im:
+            return im.convert("RGB")
+    if isinstance(ref, (bytes, bytearray)):
+        import io
+        return Image.open(io.BytesIO(ref)).convert("RGB")
+    return ref.convert("RGB")
+
+
+def image_grid(height: int, width: int) -> tuple[int, int, int]:
+    """(t, h, w) patch grid the processor produces for an image of this size (patch 16, merge 2, temporal 2)."""
+    from transformers.models.qwen2_vl.image_processing_qwen2_vl import smart_resize
+    size = _IMAGE_PROCESSOR.size
+    h, w = smart_resize(height, width, factor=32, min_pixels=size["shortest_edge"], max_pixels=size["longest_edge"])
+    return 1, h // 16, w // 16
+
+
+def _image_ids(tokenizer: Any, record: dict[str, Any]) -> tuple[list[int], dict[str, Any] | None]:
+    """Placeholder ids for the record's images (one block per image, then a newline) and the media description."""
+    images = list(record.get("images") or [])
+    if not images:
+        return [], None
+    if _IMAGE_PROCESSOR is None:
+        raise ValueError("records with images need set_image_processor() first")
+    ids, sizes = [], []
+    for ref in images:
+        width, height = open_image(ref).size
+        t, h, w = image_grid(height, width)
+        ids += [VISION_START] + [IMAGE_TOKEN] * (t * h * w // 4) + [VISION_END]
+        sizes.append((height, width))
+    ids += _data(tokenizer, "\n")
+    return ids, {"images": images, "mm_token_type_ids": [int(i == IMAGE_TOKEN) for i in ids]}
+
+
+def load_pixels(records: list[EncodedRecord], device: Any) -> tuple[torch.Tensor, torch.Tensor]:
+    """pixel_values and image_grid_thw for a batch, in the order the placeholders appear (records in order, images in order)."""
+    pil = [open_image(ref) for r in records if r.media and "images" in r.media for ref in r.media["images"]]
+    out = _IMAGE_PROCESSOR(images=pil, return_tensors="pt")
+    return out["pixel_values"].to(device), out["image_grid_thw"].to(device)
 
 
 def _data(tokenizer: Any, text: str) -> list[int]:
@@ -69,11 +126,14 @@ def encode_record(tokenizer: Any, record: dict[str, Any], max_length: int = 1638
                                          question_span=(question_start, question_end),
                                          option_spans=tuple(option_spans), option_ids=tuple(option_ids)))
     prefix_ids, suffix_ids = _control(tokenizer, PREFIX), _control(tokenizer, SUFFIX)
+    image_ids, media = _image_ids(tokenizer, record)
     state_ids = _data(tokenizer, render(record["state"]))
-    fixed_length = len(prefix_ids) + len(schema_ids) + len(suffix_ids)
+    fixed_length = len(prefix_ids) + len(schema_ids) + len(suffix_ids) + len(image_ids)
     if fixed_length > max_length:
-        raise ValueError(f"schema requires {fixed_length} tokens before state; maximum is {max_length}")
-    state_ids = state_ids[: max_length - fixed_length]
+        raise ValueError(f"schema and images require {fixed_length} tokens before state; maximum is {max_length}")
+    state_ids = image_ids + state_ids[: max_length - fixed_length]   # images are never truncated
+    if media is not None:
+        media["token_offset"] = len(prefix_ids)
     offset = len(prefix_ids) + len(state_ids)
     shifted = tuple(EncodedQuestion(question_id=q.question_id, question_type=q.question_type,
                                     question_span=(q.question_span[0] + offset, q.question_span[1] + offset),
@@ -82,7 +142,7 @@ def encode_record(tokenizer: Any, record: dict[str, Any], max_length: int = 1638
     if not shifted:
         raise ValueError("record has no questions")
     return EncodedRecord(input_ids=tuple(prefix_ids + state_ids + schema_ids + suffix_ids), questions=shifted,
-                         record_id=str(record.get("id", "unknown")))
+                         record_id=str(record.get("id", "unknown")), media=media)
 
 
 def load_backbone(path: str | Path, device: str = "cuda", dtype: torch.dtype = torch.bfloat16) -> Any:
@@ -179,9 +239,17 @@ class CleffyModel(torch.nn.Module):
 
     def forward(self, batch: dict[str, Any]) -> list[list[torch.Tensor]]:
         text_model = self.backbone.model.language_model
+        media = batch.get("media") or {}
         with torch.set_grad_enabled(self.train_backbone and torch.is_grad_enabled()):
-            hidden = text_model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"],
-                                use_cache=False, return_dict=True).last_hidden_state
+            if "mm_token_type_ids" in media:   # at least one record has images: the full model merges vision features
+                pixel_values, grid = load_pixels(batch["records"], batch["input_ids"].device)
+                hidden = self.backbone.model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"],
+                                             pixel_values=pixel_values, image_grid_thw=grid,
+                                             mm_token_type_ids=media["mm_token_type_ids"],
+                                             use_cache=False, return_dict=True).last_hidden_state
+            else:
+                hidden = text_model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"],
+                                    use_cache=False, return_dict=True).last_hidden_state
         head_dtype = next(self.head.parameters()).dtype
         lexical = self.backbone.get_output_embeddings().weight
         return self.head(hidden.to(head_dtype), batch["input_ids"], batch["attention_mask"], batch["records"],

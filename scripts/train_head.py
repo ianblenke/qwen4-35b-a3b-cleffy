@@ -28,7 +28,7 @@ sys.path[:0] = [os.path.dirname(HERE), HERE]   # the cleffy package and teacher_
 import torch
 
 from cleffy.model import (CleffyModel, add_lora, collate_records, encode_record, load_backbone, load_head,
-                          load_lora, save_head, save_lora)
+                          load_lora, save_head, save_lora, set_image_processor)
 from teacher_eval import metrics
 from unseen_metrics import unseen_metrics
 
@@ -262,6 +262,8 @@ def main():
     global _TOK
     tok = AutoTokenizer.from_pretrained(os.path.join(a.qwen4, "tokenizer-compat"))   # plain tokenizer.json
     _TOK = tok
+    from transformers import AutoImageProcessor
+    set_image_processor(AutoImageProcessor.from_pretrained(a.qwen4))   # only used by records with images (CLEFFY_IMAGE_ROOT)
     t0 = time.time()
     with open(a.records) as f:
         lines = f.readlines()
@@ -389,7 +391,7 @@ def main():
                             opts = list(q.option_ids)
                             lab = opts[int(g.argmax())]
                             pred = opts[int(p.argmax())]
-                            rows.append({"source": source.split("/")[0], "label": lab, "pred": pred, "label_desc": lab,
+                            rows.append({"source": "/".join(source.split("/")[:2]) if source.startswith("v2/") else source.split("/")[0], "label": lab, "pred": pred, "label_desc": lab,
                                          "pred_desc": pred, "probs": dict(zip(opts, p.tolist())),
                                          "teacher_agree": None if t is None else int(t.argmax()) == int(p.argmax())})
             dump += [{"set": "heldout", "source": r["source"], "label": r["label"], "probs": r["probs"]} for r in rows]
@@ -414,7 +416,8 @@ def main():
                             erows.append({"variant": it["variant"], "label": it["label"], "pred": pred,
                                           "label_desc": crit[it["label"]], "pred_desc": crit[pred], "probs": probs})
                     dump += [{"set": "eval", "task": task, "variant": r["variant"], "label": r["label"], "probs": r["probs"]} for r in erows]
-                    res[task] = {v: metrics([r for r in erows if r["variant"] == v]) for v in ("canonical", "aliased")}
+                    res[task] = {v: metrics([r for r in erows if r["variant"] == v]) for v in ("canonical", "aliased")
+                                 if any(r["variant"] == v for r in erows)}
                     print(f"eval {task}: " + json.dumps(res[task]), flush=True)
                 if unseen:
                     urows = []
