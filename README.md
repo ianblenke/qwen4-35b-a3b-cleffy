@@ -1,8 +1,14 @@
 # qwen4-35b-a3b-cleffy
 
-**Status: phase 3b released as v1 (2026-12).** Text-only; images are planned for v2. It is within 0.4 to 4.2 points of its
-teacher on four public tasks and misses our own pass mark on Banking77 and aliased AG News: see `results/phase3b.md` and the
-model card. Weights (LoRA, head, a llama.cpp adapter) are on Hugging Face as open weights.
+**Status (2026-12-15): v1 (text) and v2 (images) are both released** in the same Hugging Face repo as open weights:
+https://huggingface.co/ianblenke/qwen4-35b-a3b-cleffy
+
+- **v1 (repo root): text only.** Within 0.4 to 4.2 points of its teacher on four public tasks; misses our own pass mark on
+  Banking77 and aliased AG News. See `results/phase3b.md` and the model card. Includes a llama.cpp adapter.
+- **v2 (`v2/` folder): adds picture input.** A one-epoch continuation of v1 trained on synthetic images (rendered text, UI
+  screens, shapes). Meets the pass mark on synthetic UI screens, shapes and Banking77 as a picture; misses it on CLINC150, AG News
+  and Emotion as pictures; text accuracy did not regress. The image data is synthetic, so real screenshots and photos are
+  untested, and there is no GGUF adapter for v2 (the llama.cpp image path is untested). See `results/v2.md`.
 
 cleffy is our own Clef-style decision model on **Qwen4-35B-A3B**: given a record and a typed question (choice,
 yes/no, number, ...), it returns calibrated probabilities over the answer options instead of free text. It follows
@@ -21,7 +27,8 @@ See [PLAN.md](PLAN.md). Phases, each with a gate before the next spend:
 2. Head only on frozen Qwen4 features (cheap gate).
 3. LoRA + head; rank comparison, then the full run.
 4. Evaluation against the teacher (pass mark in PLAN.md).
-5. Release: Hugging Face weights, GGUF conversion, llama.cpp support for a Qwen4 backbone.
+5. Release: Hugging Face weights, GGUF conversion, llama.cpp support for a Qwen4 backbone (v1 done).
+6. v2: image input (done; see `results/v2.md`).
 
 ## Rules
 - No private or household data goes to cloud training or into any released dataset; such data is used only for
