@@ -33,7 +33,23 @@ official Clef and is not affiliated with Cloudflare.** Code, evaluation scripts 
 https://github.com/ianblenke/qwen4-35b-a3b-cleffy
 
 Only the LoRA and the head are released; the Qwen4 backbone is not included. Text only: this version takes no images.
-> **v2 (images)** is available in the [`v2/`](v2/) folder: same schema and head design, adds picture input. This top-level release is v1 (text only) and is unchanged.
+
+> ## v2 (images) is in the [`v2/`](v2/) folder
+>
+> Same schema and head design, adds picture input: a one-epoch continuation of the v1 weights on synthetic images (rendered
+> text, UI screens, shapes). Everything below this box describes **v1 (text only)**, which is this top-level release and is
+> unchanged. v2 has its own weights, PEFT adapter, code copy and card in `v2/`.
+>
+> | v2 on pictures (accuracy %) | v2 | Clef-flash | Clef |
+> |---|---|---|---|
+> | Synthetic UI screens | 100.0 | 99.0 | 100.0 |
+> | Synthetic shapes | 87.7 | 79.3 | 82.7 |
+> | Banking77 as a picture | 94.0 | 96.4 | 95.6 |
+> | CLINC150 / AG News / Emotion as pictures | 94.4 / 85.2 / 50.0 | 98.0 / 89.2 / 57.6 | 96.8 / 90.0 / 56.8 |
+>
+> It meets our pass mark on UI screens, shapes and Banking77 and misses it on the other three rendered sets. Text accuracy did not
+> regress against v1. The image data is synthetic: real screenshots and photos are untested, and there is no GGUF adapter for v2
+> (the llama.cpp image path is untested). Details: `v2/README.md`.
 
 ## Result in one paragraph
 
