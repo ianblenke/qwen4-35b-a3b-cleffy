@@ -148,7 +148,7 @@ Qwen4 has its own vision tower and llama.cpp converts it. Keep the v1 code multi
 hidden states at every position, image positions use token id 248056 for the n-gram lookup (as in the Ultravox work),
 and training data keeps an optional image field. v2 adds image decision data and a teacher pass with images.
 
-### v2 plan (2026-12-14; user approved Colab spend and an unattended run). RESULT: results/v2.md (trained, scored, not yet released)
+### v2 plan (2026-12-14; user approved Colab spend and an unattended run). RESULT: results/v2.md (trained, scored, PUBLISHED 2026-12-15 in the HF repo under v2/)
 
 Findings before starting (free, read-only): both teachers we hold (Clef 27B, Clef-flash 9B) are `Qwen3_5ForConditionalGeneration`
 with a vision tower and processor, so they can label image records; Cloudflare publishes no image evaluation and its training data
