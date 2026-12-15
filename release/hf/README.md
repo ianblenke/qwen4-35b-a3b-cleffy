@@ -33,6 +33,7 @@ official Clef and is not affiliated with Cloudflare.** Code, evaluation scripts 
 https://github.com/ianblenke/qwen4-35b-a3b-cleffy
 
 Only the LoRA and the head are released; the Qwen4 backbone is not included. Text only: this version takes no images.
+> **v2 (images)** is available in the [`v2/`](v2/) folder: same schema and head design, adds picture input. This top-level release is v1 (text only) and is unchanged.
 
 ## Result in one paragraph
 
