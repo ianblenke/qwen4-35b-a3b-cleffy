@@ -30,7 +30,7 @@ items = all_items[:n]
 
 def hidden(ids):
     # llama.cpp /embedding with --pooling none: one vector per token
-    body = json.dumps({"content": ids}).encode()
+    body = json.dumps({"content": ids, "lora": [{"id": 0, "scale": 1.0}]}).encode()   # per-request LoRA: the server keeps it at scale 0 for chat
     req = urllib.request.Request(url + "/embedding", body, {"Content-Type": "application/json"})
     out = json.load(urllib.request.urlopen(req, timeout=600))
     return torch.tensor(out[0]["embedding"])
