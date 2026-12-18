@@ -51,6 +51,13 @@ Only the LoRA and the head are released; the Qwen4 backbone is not included. Tex
 > regress against v1. The image data is synthetic: real screenshots and photos are untested, and there is no GGUF adapter for v2
 > (the llama.cpp image path is untested). Details: `v2/README.md`.
 
+> ## v3 (Clef-2 labels) is in the [`v3/`](v3/) folder
+>
+> v2 continued for one epoch with Clef-2 as the teacher. Level with v2 on accuracy (CLINC150 +1.4 to +1.6, within noise
+> elsewhere), better calibrated on CLINC150, the picture sets, an unseen LocalLLaMA set and procedural records, worse
+> calibrated on AG News and Emotion, and still 2 to 4 points behind Clef-2 on public text. No GGUF adapter. Details:
+> `v3/README.md`.
+
 ## Result in one paragraph
 
 Against its teacher Clef-flash on four public tasks (500 items each), it is within 0.4 to 4.2 points of the teacher's

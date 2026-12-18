@@ -1,6 +1,6 @@
 # qwen4-35b-a3b-cleffy
 
-**Status (2026-12-15): v1 (text) and v2 (images) are both released** in the same Hugging Face repo as open weights:
+**Status (2026-12-18): v1 (text), v2 (images) and v3 (Clef-2 labels) are released** in the same Hugging Face repo as open weights:
 https://huggingface.co/ianblenke/qwen4-35b-a3b-cleffy
 
 - **v1 (repo root): text only.** Within 0.4 to 4.2 points of its teacher on four public tasks; misses our own pass mark on
@@ -9,6 +9,9 @@ https://huggingface.co/ianblenke/qwen4-35b-a3b-cleffy
   screens, shapes). Meets the pass mark on synthetic UI screens, shapes and Banking77 as a picture; misses it on CLINC150, AG News
   and Emotion as pictures; text accuracy did not regress. The image data is synthetic, so real screenshots and photos are
   untested, and there is no GGUF adapter for v2 (the llama.cpp image path is untested). See `results/v2.md`.
+- **v3 (`v3/` folder): v2 continued on Clef-2 labels.** Level with v2 on accuracy (CLINC150 +1.4 to +1.6), better calibrated on
+  unseen sets, worse calibrated on AG News and Emotion, and still 2 to 4 points behind Clef-2 on public text. No GGUF adapter.
+  See `results/v3.md`.
 
 cleffy is our own Clef-style decision model on **Qwen4-35B-A3B**: given a record and a typed question (choice,
 yes/no, number, ...), it returns calibrated probabilities over the answer options instead of free text. It follows
