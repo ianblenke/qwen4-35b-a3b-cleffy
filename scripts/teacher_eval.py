@@ -48,7 +48,9 @@ def main() -> None:
 
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
-    model, processor = load_release_model(a.model, device=a.device)
+    # Clef-2 (a 35B backbone) does not fit a 96 GB card with its n-gram table: CLEF_OFFLOAD_NGRAM=1 keeps that table on the CPU
+    kw = {"offload_ngram_to_cpu": True} if os.environ.get("CLEF_OFFLOAD_NGRAM") else {}
+    model, processor = load_release_model(a.model, device=a.device, **kw)
     tok = processor.tokenizer
     print(f"loaded in {time.time() - t0:.0f} s", flush=True)
     summary = {"model": a.model, "device": a.device}

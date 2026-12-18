@@ -56,7 +56,8 @@ def main():
         todo = pool.map(_encode, lines, chunksize=64)
     del lines
     # load the model only after the workers are gone (no fork after CUDA initialisation)
-    model, processor = load_release_model(a.model, device=a.device)
+    kw = {"offload_ngram_to_cpu": True} if os.environ.get("CLEF_OFFLOAD_NGRAM") else {}   # Clef-2: n-gram table on the CPU
+    model, processor = load_release_model(a.model, device=a.device, **kw)
     assert processor.tokenizer.pad_token_id == tok.pad_token_id
     todo.sort(key=lambda x: len(x[1].input_ids))
     total = sum(len(e.input_ids) for _, e in todo)

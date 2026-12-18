@@ -1,0 +1,88 @@
+{
+ "model": "models/clef2",
+ "device": "cuda",
+ "ag_news": {
+  "canonical": {
+   "n": 500,
+   "accuracy": 0.89,
+   "macro_f1": 0.8917,
+   "mean_confidence": 0.9276,
+   "ece": 0.0452,
+   "brier": 0.1793,
+   "nll": 0.3795
+  },
+  "aliased": {
+   "n": 500,
+   "accuracy": 0.898,
+   "macro_f1": 0.8997,
+   "mean_confidence": 0.9269,
+   "ece": 0.043,
+   "brier": 0.1706,
+   "nll": 0.3577
+  },
+  "seconds": 65.1
+ },
+ "banking77": {
+  "canonical": {
+   "n": 500,
+   "accuracy": 0.972,
+   "macro_f1": 0.9715,
+   "mean_confidence": 0.9676,
+   "ece": 0.0087,
+   "brier": 0.0441,
+   "nll": 0.1024
+  },
+  "aliased": {
+   "n": 500,
+   "accuracy": 0.97,
+   "macro_f1": 0.9683,
+   "mean_confidence": 0.9648,
+   "ece": 0.0189,
+   "brier": 0.0414,
+   "nll": 0.1013
+  },
+  "seconds": 217.8
+ },
+ "clinc150": {
+  "canonical": {
+   "n": 500,
+   "accuracy": 0.988,
+   "macro_f1": 0.9819,
+   "mean_confidence": 0.9836,
+   "ece": 0.0073,
+   "brier": 0.019,
+   "nll": 0.0678
+  },
+  "aliased": {
+   "n": 500,
+   "accuracy": 0.99,
+   "macro_f1": 0.9828,
+   "mean_confidence": 0.9816,
+   "ece": 0.0135,
+   "brier": 0.0157,
+   "nll": 0.0685
+  },
+  "seconds": 413.9
+ },
+ "emotion": {
+  "canonical": {
+   "n": 500,
+   "accuracy": 0.572,
+   "macro_f1": 0.4487,
+   "mean_confidence": 0.8289,
+   "ece": 0.2627,
+   "brier": 0.6646,
+   "nll": 1.4848
+  },
+  "aliased": {
+   "n": 500,
+   "accuracy": 0.59,
+   "macro_f1": 0.466,
+   "mean_confidence": 0.8077,
+   "ece": 0.2177,
+   "brier": 0.6309,
+   "nll": 1.3782
+  },
+  "seconds": 34.4
+ }
+}

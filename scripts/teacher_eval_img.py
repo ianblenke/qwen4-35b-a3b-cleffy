@@ -23,7 +23,9 @@ def main():
     sys.path.insert(0, a.model)
     from joint_schema_model import collate_records, encode_record, load_release_model
     os.makedirs(a.out, exist_ok=True)
-    model, processor = load_release_model(a.model, device=a.device)
+    # Clef-2 (a 35B backbone) does not fit a 96 GB card with its n-gram table: CLEF_OFFLOAD_NGRAM=1 keeps that table on the CPU
+    kw = {"offload_ngram_to_cpu": True} if os.environ.get("CLEF_OFFLOAD_NGRAM") else {}
+    model, processor = load_release_model(a.model, device=a.device, **kw)
     tok = processor.tokenizer
     summary = {"model": a.model}
     for task in a.tasks.split(","):

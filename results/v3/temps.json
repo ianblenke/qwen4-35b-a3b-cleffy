@@ -1,0 +1,283 @@
+{
+ "temperatures": {
+  "v2/txt": 0.65,
+  "procedural": 0.65,
+  "n4ze3m": 0.4,
+  "v2/vis": 0.7000000000000001,
+  "v2/ui": 0.4,
+  "clinc150": 0.8,
+  "_all": 0.65
+ },
+ "groups": {
+  "heldout/banking77 (fit set)": {
+   "T": 0.65,
+   "before": {
+    "n": 72,
+    "acc": 88.9,
+    "ece": 0.056,
+    "nll": 0.398
+   },
+   "after": {
+    "n": 72,
+    "acc": 88.9,
+    "ece": 0.085,
+    "nll": 0.508
+   }
+  },
+  "heldout/clinc150 (fit set)": {
+   "T": 0.8,
+   "before": {
+    "n": 104,
+    "acc": 99.0,
+    "ece": 0.041,
+    "nll": 0.085
+   },
+   "after": {
+    "n": 104,
+    "acc": 99.0,
+    "ece": 0.013,
+    "nll": 0.065
+   }
+  },
+  "heldout/helmo (fit set)": {
+   "T": 0.65,
+   "before": {
+    "n": 21,
+    "acc": 95.2,
+    "ece": 0.083,
+    "nll": 0.141
+   },
+   "after": {
+    "n": 21,
+    "acc": 95.2,
+    "ece": 0.061,
+    "nll": 0.1
+   }
+  },
+  "heldout/n4ze3m (fit set)": {
+   "T": 0.4,
+   "before": {
+    "n": 212,
+    "acc": 93.4,
+    "ece": 0.087,
+    "nll": 0.189
+   },
+   "after": {
+    "n": 212,
+    "acc": 93.4,
+    "ece": 0.028,
+    "nll": 0.109
+   }
+  },
+  "heldout/procedural (fit set)": {
+   "T": 0.65,
+   "before": {
+    "n": 1098,
+    "acc": 91.0,
+    "ece": 0.065,
+    "nll": 0.279
+   },
+   "after": {
+    "n": 1098,
+    "acc": 91.0,
+    "ece": 0.021,
+    "nll": 0.245
+   }
+  },
+  "heldout/v2/txt (fit set)": {
+   "T": 0.65,
+   "before": {
+    "n": 330,
+    "acc": 92.4,
+    "ece": 0.057,
+    "nll": 0.227
+   },
+   "after": {
+    "n": 330,
+    "acc": 92.4,
+    "ece": 0.022,
+    "nll": 0.196
+   }
+  },
+  "heldout/v2/ui (fit set)": {
+   "T": 0.4,
+   "before": {
+    "n": 321,
+    "acc": 100.0,
+    "ece": 0.038,
+    "nll": 0.039
+   },
+   "after": {
+    "n": 321,
+    "acc": 100.0,
+    "ece": 0.0,
+    "nll": 0.0
+   }
+  },
+  "heldout/v2/vis (fit set)": {
+   "T": 0.7,
+   "before": {
+    "n": 248,
+    "acc": 95.2,
+    "ece": 0.059,
+    "nll": 0.151
+   },
+   "after": {
+    "n": 248,
+    "acc": 95.2,
+    "ece": 0.015,
+    "nll": 0.128
+   }
+  },
+  "eval/ag_news/canonical": {
+   "T": 0.65,
+   "before": {
+    "n": 500,
+    "acc": 85.8,
+    "ece": 0.081,
+    "nll": 0.445
+   },
+   "after": {
+    "n": 500,
+    "acc": 85.8,
+    "ece": 0.11,
+    "nll": 0.583
+   }
+  },
+  "eval/ag_news/aliased": {
+   "T": 0.65,
+   "before": {
+    "n": 500,
+    "acc": 85.2,
+    "ece": 0.066,
+    "nll": 0.466
+   },
+   "after": {
+    "n": 500,
+    "acc": 85.2,
+    "ece": 0.11,
+    "nll": 0.606
+   }
+  },
+  "eval/banking77/canonical": {
+   "T": 0.65,
+   "before": {
+    "n": 500,
+    "acc": 94.2,
+    "ece": 0.041,
+    "nll": 0.253
+   },
+   "after": {
+    "n": 500,
+    "acc": 94.2,
+    "ece": 0.048,
+    "nll": 0.284
+   }
+  },
+  "eval/banking77/aliased": {
+   "T": 0.65,
+   "before": {
+    "n": 500,
+    "acc": 92.2,
+    "ece": 0.033,
+    "nll": 0.311
+   },
+   "after": {
+    "n": 500,
+    "acc": 92.2,
+    "ece": 0.058,
+    "nll": 0.368
+   }
+  },
+  "eval/clinc150/canonical": {
+   "T": 0.8,
+   "before": {
+    "n": 500,
+    "acc": 96.6,
+    "ece": 0.04,
+    "nll": 0.207
+   },
+   "after": {
+    "n": 500,
+    "acc": 96.6,
+    "ece": 0.027,
+    "nll": 0.21
+   }
+  },
+  "eval/clinc150/aliased": {
+   "T": 0.8,
+   "before": {
+    "n": 500,
+    "acc": 96.4,
+    "ece": 0.031,
+    "nll": 0.22
+   },
+   "after": {
+    "n": 500,
+    "acc": 96.4,
+    "ece": 0.025,
+    "nll": 0.223
+   }
+  },
+  "eval/emotion/canonical": {
+   "T": 0.65,
+   "before": {
+    "n": 500,
+    "acc": 53.6,
+    "ece": 0.246,
+    "nll": 1.549
+   },
+   "after": {
+    "n": 500,
+    "acc": 53.6,
+    "ece": 0.331,
+    "nll": 2.092
+   }
+  },
+  "eval/emotion/aliased": {
+   "T": 0.65,
+   "before": {
+    "n": 500,
+    "acc": 55.4,
+    "ece": 0.254,
+    "nll": 1.557
+   },
+   "after": {
+    "n": 500,
+    "acc": 55.4,
+    "ece": 0.337,
+    "nll": 2.145
+   }
+  },
+  "unseen/localllama/ALL": {
+   "T": 0.65,
+   "before": {
+    "n": 2000,
+    "acc": 73.2,
+    "ece": 0.024,
+    "nll": 0.616
+   },
+   "after": {
+    "n": 2000,
+    "acc": 73.2,
+    "ece": 0.084,
+    "nll": 0.628
+   }
+  },
+  "unseen/procedural/ALL": {
+   "T": 0.65,
+   "before": {
+    "n": 6481,
+    "acc": 91.6,
+    "ece": 0.073,
+    "nll": 0.274
+   },
+   "after": {
+    "n": 6481,
+    "acc": 91.6,
+    "ece": 0.015,
+    "nll": 0.233
+   }
+  }
+ }
+}

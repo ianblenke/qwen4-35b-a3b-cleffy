@@ -1,0 +1,170 @@
+{
+ "localllama/ALL": {
+  "n": 2000,
+  "accuracy": 0.729,
+  "mean_confidence": 0.7317,
+  "ece": 0.0299,
+  "tv_to_gold": 0.2082
+ },
+ "localllama/agent_trace_observability": {
+  "n": 500,
+  "accuracy": 0.668,
+  "mean_confidence": 0.6219,
+  "ece": 0.0602,
+  "tv_to_gold": 0.2057
+ },
+ "localllama/customer_service": {
+  "n": 500,
+  "accuracy": 0.776,
+  "mean_confidence": 0.7923,
+  "ece": 0.0675,
+  "tv_to_gold": 0.2226
+ },
+ "localllama/invoice_processing": {
+  "n": 500,
+  "accuracy": 0.756,
+  "mean_confidence": 0.7975,
+  "ece": 0.0566,
+  "tv_to_gold": 0.1795
+ },
+ "localllama/security_incidents": {
+  "n": 500,
+  "accuracy": 0.716,
+  "mean_confidence": 0.7152,
+  "ece": 0.0619,
+  "tv_to_gold": 0.2249
+ },
+ "procedural/ALL": {
+  "n": 6481,
+  "accuracy": 0.8182,
+  "mean_confidence": 0.8931,
+  "ece": 0.075,
+  "tv_to_gold": 0.2081
+ },
+ "procedural/arithmetic": {
+  "n": 538,
+  "accuracy": 0.7677,
+  "mean_confidence": 0.8328,
+  "ece": 0.0685,
+  "tv_to_gold": 0.2789
+ },
+ "procedural/entity_belief_tracking": {
+  "n": 403,
+  "accuracy": 0.871,
+  "mean_confidence": 0.9476,
+  "ece": 0.0799,
+  "tv_to_gold": 0.1411
+ },
+ "procedural/event_state_reconstruction": {
+  "n": 333,
+  "accuracy": 0.9399,
+  "mean_confidence": 0.9693,
+  "ece": 0.0375,
+  "tv_to_gold": 0.0697
+ },
+ "procedural/event_triggered_execution": {
+  "n": 332,
+  "accuracy": 0.5422,
+  "mean_confidence": 0.7285,
+  "ece": 0.1909,
+  "tv_to_gold": 0.469
+ },
+ "procedural/evidence_sufficiency": {
+  "n": 168,
+  "accuracy": 0.8631,
+  "mean_confidence": 0.9274,
+  "ece": 0.0643,
+  "tv_to_gold": 0.154
+ },
+ "procedural/goal_directed_planning": {
+  "n": 330,
+  "accuracy": 0.7,
+  "mean_confidence": 0.92,
+  "ece": 0.2264,
+  "tv_to_gold": 0.3124
+ },
+ "procedural/graph_navigation": {
+  "n": 332,
+  "accuracy": 0.738,
+  "mean_confidence": 0.8574,
+  "ece": 0.131,
+  "tv_to_gold": 0.289
+ },
+ "procedural/instruction_execution": {
+  "n": 545,
+  "accuracy": 0.9229,
+  "mean_confidence": 0.9246,
+  "ece": 0.0222,
+  "tv_to_gold": 0.1132
+ },
+ "procedural/multi_view_adjudication": {
+  "n": 333,
+  "accuracy": 0.9399,
+  "mean_confidence": 0.9508,
+  "ece": 0.0213,
+  "tv_to_gold": 0.0802
+ },
+ "procedural/needle_retrieval": {
+  "n": 174,
+  "accuracy": 0.9598,
+  "mean_confidence": 0.9754,
+  "ece": 0.026,
+  "tv_to_gold": 0.0475
+ },
+ "procedural/partial_observation_calibration": {
+  "n": 111,
+  "accuracy": 0.6036,
+  "mean_confidence": 0.9251,
+  "ece": 0.3215,
+  "tv_to_gold": 0.3854
+ },
+ "procedural/policy_applicability": {
+  "n": 333,
+  "accuracy": 0.7538,
+  "mean_confidence": 0.9183,
+  "ece": 0.1881,
+  "tv_to_gold": 0.273
+ },
+ "procedural/policy_under_uncertainty": {
+  "n": 333,
+  "accuracy": 0.7718,
+  "mean_confidence": 0.8419,
+  "ece": 0.0976,
+  "tv_to_gold": 0.2463
+ },
+ "procedural/record_aggregation": {
+  "n": 429,
+  "accuracy": 0.8298,
+  "mean_confidence": 0.8433,
+  "ece": 0.0403,
+  "tv_to_gold": 0.2277
+ },
+ "procedural/record_eligibility": {
+  "n": 684,
+  "accuracy": 0.8553,
+  "mean_confidence": 0.8806,
+  "ece": 0.0481,
+  "tv_to_gold": 0.1892
+ },
+ "procedural/state_perturbation": {
+  "n": 333,
+  "accuracy": 0.6667,
+  "mean_confidence": 0.8519,
+  "ece": 0.189,
+  "tv_to_gold": 0.3587
+ },
+ "procedural/table_lookup": {
+  "n": 444,
+  "accuracy": 0.9369,
+  "mean_confidence": 0.9584,
+  "ece": 0.0249,
+  "tv_to_gold": 0.067
+ },
+ "procedural/taxonomy_routing": {
+  "n": 326,
+  "accuracy": 0.8834,
+  "mean_confidence": 0.9115,
+  "ece": 0.0589,
+  "tv_to_gold": 0.1502
+ }
+}
