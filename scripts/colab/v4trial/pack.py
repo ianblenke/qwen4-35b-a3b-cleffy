@@ -1,0 +1,2 @@
+import subprocess, sys
+print(subprocess.run("cd /content && tar czf results.tgz out logs job.log karpo-broad.jsonl karpo-heldout.jsonl $(ls -d run-*/summary.json run-*/evals.jsonl 2>/dev/null) && sha256sum results.tgz; for a in A B; do [ -d run-$a/lora ] && tar cf weights-$a.tar -C run-$a head lora && sha256sum weights-$a.tar; done; ls -la *.tgz weights-*.tar", shell=True, capture_output=True, text=True, timeout=500).stdout)

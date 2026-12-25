@@ -1,0 +1,2 @@
+import subprocess
+print(subprocess.run("cd /content; grep -E '===|FAILED|LABEL|RUN-DONE|TRAIN-DONE' job.log | cut -c1-260 | tail -8; f=$(ls -t logs/*.log | head -1); echo \"$f: $(tail -c 400 $f | tr '\\r' '\\n' | tail -1 | cut -c1-220)\"; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; df -h /content | tail -1 | awk '{print $4\" free\"}'", shell=True, capture_output=True, text=True, timeout=30).stdout)
