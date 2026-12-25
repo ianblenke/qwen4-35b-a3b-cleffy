@@ -1,0 +1,55 @@
+n {'work': 2000, 'rules': 6481, 'banking77': 500, 'clinc150': 500, 'ag_news': 500, 'emotion': 500}
+acc / ece / nll                                   work               rules           banking77            clinc150             ag_news             emotion
+clef-2                               72.9 0.020 0.642     81.8 0.075 0.566     97.2 0.008 0.102     98.8 0.007 0.068     89.0 0.038 0.379     57.2 0.260 1.485  
+karpo                                74.8 0.081 0.716     97.3 0.003 0.063     92.8 0.028 0.265     96.2 0.016 0.138     89.0 0.076 0.499     56.8 0.307 2.063  
+strands                              76.0 0.034 0.555     95.4 0.007 0.127     91.8 0.054 0.342     96.4 0.023 0.158     86.8 0.058 0.387     57.0 0.209 1.435  
+knowline                             78.8 0.141 0.582     84.8 0.028 0.403     91.4 0.027 0.370     94.6 0.016 0.252     86.8 0.065 0.443     57.8 0.128 1.213  
+clef-2+karpo                         75.5 0.023 0.565     97.3 0.088 0.173     96.2 0.024 0.132     99.2 0.019 0.077     89.6 0.037 0.343     58.0 0.242 1.521  
+clef-2+strands                       77.5 0.039 0.538     94.7 0.071 0.213     96.4 0.063 0.176     98.4 0.030 0.098     89.6 0.024 0.326     58.2 0.206 1.378  
+clef-2+knowline                      77.6 0.102 0.574     86.0 0.019 0.371     96.4 0.037 0.155     98.8 0.040 0.103     89.2 0.020 0.330     58.4 0.175 1.264  
+karpo+strands                        76.2 0.043 0.552     98.1 0.027 0.071     92.4 0.031 0.281     97.2 0.021 0.126     88.6 0.047 0.372     57.4 0.244 1.534  
+karpo+knowline                       77.8 0.066 0.544     97.3 0.078 0.156     92.0 0.016 0.277     96.2 0.014 0.162     88.6 0.055 0.391     58.4 0.199 1.323  
+strands+knowline                     78.6 0.079 0.528     95.5 0.069 0.196     92.8 0.041 0.319     96.4 0.036 0.157     87.8 0.045 0.375     57.8 0.162 1.265  
+clef-2+karpo+strands                 77.0 0.024 0.533     97.8 0.076 0.138     95.6 0.047 0.176     98.2 0.023 0.093     89.0 0.028 0.324     57.4 0.225 1.435  
+clef-2+karpo+knowline                78.5 0.081 0.547     94.3 0.076 0.205     94.2 0.027 0.161     98.2 0.027 0.097     89.4 0.029 0.326     57.4 0.203 1.317  
+clef-2+strands+knowline              79.2 0.093 0.535     92.7 0.066 0.233     94.0 0.049 0.193     98.2 0.039 0.111     88.2 0.031 0.325     58.0 0.173 1.279  
+karpo+strands+knowline               77.8 0.047 0.525     97.5 0.066 0.129     92.8 0.028 0.283     96.6 0.024 0.135     88.6 0.040 0.364     57.4 0.201 1.329  
+clef-2+karpo+strands+knowline        78.5 0.067 0.529     97.3 0.092 0.169     93.8 0.040 0.190     97.2 0.027 0.103     89.0 0.032 0.323     57.0 0.203 1.321  
+confidence minus accuracy {'work': {'clef-2': 0.003, 'karpo': 0.065, 'strands': 0.034, 'knowline': -0.141}, 'rules': {'clef-2': 0.075, 'karpo': 0.002, 'strands': -0.002, 'knowline': 0.026}}
+work         clef-2  168 |     karpo  206  p=0.056
+work         clef-2  186 |   strands  248  p=0.0034
+work         clef-2  146 |  knowline  265  p=4.6e-09
+work          karpo  131 |   strands  155  p=0.17
+work          karpo  175 |  knowline  256  p=0.00011
+work        strands  156 |  knowline  213  p=0.0035
+rules        clef-2   61 |     karpo 1066  p=6.4e-238
+rules        clef-2  111 |   strands  993  p=1.1e-177
+rules        clef-2  428 |  knowline  622  p=2.3e-09
+rules         karpo  225 |   strands  102  p=8.7e-12
+rules         karpo  864 |  knowline   53  p=9.8e-190
+rules       strands  781 |  knowline   93  p=3.5e-136
+banking77    clef-2   24 |     karpo    2  p=1e-05
+banking77    clef-2   29 |   strands    2  p=4.6e-07
+banking77    clef-2   32 |  knowline    3  p=4.2e-07
+banking77     karpo   12 |   strands    7  p=0.36
+banking77     karpo   12 |  knowline    5  p=0.14
+banking77   strands   11 |  knowline    9  p=0.82
+clinc150     clef-2   15 |     karpo    2  p=0.0023
+clinc150     clef-2   12 |   strands    0  p=0.00049
+clinc150     clef-2   22 |  knowline    1  p=5.7e-06
+clinc150      karpo    6 |   strands    7  p=1
+clinc150      karpo   11 |  knowline    3  p=0.057
+clinc150    strands   15 |  knowline    6  p=0.078
+ag_news      clef-2   21 |     karpo   21  p=1
+ag_news      clef-2   31 |   strands   20  p=0.16
+ag_news      clef-2   30 |  knowline   19  p=0.15
+ag_news       karpo   16 |   strands    5  p=0.027
+ag_news       karpo   19 |  knowline    8  p=0.052
+ag_news     strands   14 |  knowline   14  p=1
+emotion      clef-2   36 |     karpo   34  p=0.9
+emotion      clef-2   28 |   strands   27  p=1
+emotion      clef-2   18 |  knowline   21  p=0.75
+emotion       karpo   22 |   strands   23  p=1
+emotion       karpo   29 |  knowline   34  p=0.61
+emotion     strands   23 |  knowline   27  p=0.67
+gold missing from answer keys {'clef-2': 0, 'karpo': 0, 'strands': 0, 'knowline': 0}

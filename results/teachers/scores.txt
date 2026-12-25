@@ -1,0 +1,48 @@
+
+clef-2
+  ag_news/canonical      n  500 acc  89.0 ece 0.045
+  ag_news/aliased        n  500 acc  89.8 ece 0.043
+  banking77/canonical    n  500 acc  97.2 ece 0.009
+  banking77/aliased      n  500 acc  97.0 ece 0.019
+  clinc150/canonical     n  500 acc  98.8 ece 0.007
+  clinc150/aliased       n  500 acc  99.0 ece 0.013
+  emotion/canonical      n  500 acc  57.2 ece 0.263
+  emotion/aliased        n  500 acc  59.0 ece 0.218
+  localllama/ALL         n 2000 acc  72.9 ece 0.030
+  procedural/ALL         n 6481 acc  81.8 ece 0.075
+
+karpo
+  ag_news/canonical      n  500 acc  89.0 ece 0.078
+  ag_news/aliased        n  500 acc  89.2 ece 0.083
+  banking77/canonical    n  500 acc  92.8 ece 0.025
+  banking77/aliased      n  500 acc  92.4 ece 0.030
+  clinc150/canonical     n  500 acc  96.2 ece 0.021
+  clinc150/aliased       n  500 acc  96.4 ece 0.016
+  emotion/canonical      n  500 acc  56.8 ece 0.307
+  emotion/aliased        n  500 acc  57.2 ece 0.303
+  localllama/ALL         n 2000 acc  74.8 ece 0.081
+  procedural/ALL         n 6481 acc  97.3 ece 0.003
+
+strands
+  ag_news/canonical      n  500 acc  86.8 ece 0.058
+  ag_news/aliased        n  500 acc  86.8 ece 0.051
+  banking77/canonical    n  500 acc  91.8 ece 0.061
+  banking77/aliased      n  500 acc  91.8 ece 0.069
+  clinc150/canonical     n  500 acc  96.4 ece 0.029
+  clinc150/aliased       n  500 acc  97.0 ece 0.035
+  emotion/canonical      n  500 acc  57.0 ece 0.214
+  emotion/aliased        n  500 acc  56.2 ece 0.230
+  localllama/ALL         n 2000 acc  76.0 ece 0.034
+  procedural/ALL         n 6481 acc  95.4 ece 0.008
+
+knowline
+  ag_news/canonical      n  500 acc  86.8 ece 0.065
+  ag_news/aliased        n  500 acc  87.4 ece 0.057
+  banking77/canonical    n  500 acc  91.4 ece 0.032
+  banking77/aliased      n  500 acc  92.0 ece 0.037
+  clinc150/canonical     n  500 acc  94.6 ece 0.021
+  clinc150/aliased       n  500 acc  94.2 ece 0.033
+  emotion/canonical      n  500 acc  57.8 ece 0.128
+  emotion/aliased        n  500 acc  57.8 ece 0.130
+  localllama/ALL         n 2000 acc  78.8 ece 0.141
+  procedural/ALL         n 6481 acc  84.8 ece 0.029
