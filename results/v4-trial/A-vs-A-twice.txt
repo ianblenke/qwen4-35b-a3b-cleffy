@@ -1,0 +1,46 @@
+benchmark                    requests questions       A      A2  net questions
+ACOS                              100      5835    54.9    45.7           -537
+SATA-Bench                        100       950    77.8    69.1            -83
+BFCL                              100       287    85.0    60.3            -71
+ContractNLI                       100      1700    76.0    75.3            -12
+Habermas Machine                  100       100    45.0    37.0             -8
+iSarcasmEval                      100       260    80.4    78.1             -6
+BANKING77                         100       100    92.0    91.0             -1
+Amazon ESCI                       100       100    68.0    67.0             -1
+New Yorker caption matching       100       100    72.0    71.0             -1
+RAGTruth response-level hal       100       100    87.0    86.0             -1
+API-Bank                          100       100    89.0    89.0             +0
+FinEntity                         100       216    89.8    89.8             +0
+GSM8K                             100       100    65.0    65.0             +0
+CLINC150+OOS                      100       100    96.0    97.0             +1
+ANLI                              100       100    69.0    71.0             +2
+MuSR                              100       100    64.0    66.0             +2
+HellaSwag                         100       100    90.0    93.0             +3
+Humicroedit                       100       100    61.0    65.0             +4
+GPQA Diamond                      100       100    47.0    51.0             +4
+BBH fixed-option tasks            100       100    61.0    65.0             +4
+ChessBench                        100       100    11.0    16.0             +5
+CLadder                           100       100    68.0    73.0             +5
+MMLU-Pro                          100       100    66.0    71.0             +5
+ToolRet                            95       140    92.9    97.1             +6
+WinoGrande                        100       100    79.0    86.0             +7
+HoVer claim verification          100       100    63.0    70.0             +7
+cfcolor                           100       100    62.0    70.0             +8
+When2Call MCQ                     100       100    72.0    80.0             +8
+NLI4CT                            100       100    78.0    87.0             +9
+POP909-CL                         100       100    18.0    30.0            +12
+CRUXEval                          100       100    60.0    72.0            +12
+VAST                              100       100    58.0    72.0            +14
+BPoMP                             121       121    81.8    95.0            +16
+Home appliance simulator           88      1590    95.8    97.5            +26
+PhishNChips phishing decisi       100       400    78.5    86.0            +30
+
+every benchmark counted equally: A2 minus A = +2.31 points, 95% interval +1.19 to +3.40  (35 benchmarks)
+questions outside ToolRet: -537 of 13859
+held-out sources counted equally: A2 minus A = +4.34 points, 95% interval +3.13 to +5.55  (40 groups)
+index benchmarks + held-out sources counted equally: A2 minus A = +3.39 points, 95% interval +2.55 to +4.23  (75 groups)
+yes/no questions: n, truly yes, says yes A A2
+  BFCL                         [287, 100, 137, 192]
+  SATA-Bench                   [950, 369, 368, 473]
+  ACOS                         [5835, 28, 2650, 3193]
+  iSarcasmEval                 [251, 15, 56, 63]

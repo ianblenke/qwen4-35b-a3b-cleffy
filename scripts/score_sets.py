@@ -12,6 +12,24 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirna
 _TOK = None
 
 
+def reading_twice(base):
+    """A CleffyModel whose backbone reads each request twice in a row; the head gets the hidden states of the second reading."""
+    import torch
+
+    class Twice(base):
+        def forward(self, batch):
+            ids, mask = batch["input_ids"], batch["attention_mask"]; n = mask.sum(1).tolist(); w = max(n)
+            two = torch.full((len(n), 2 * w), int(ids[0, -1]), dtype=ids.dtype, device=ids.device); att = torch.zeros_like(two)
+            for i, k in enumerate(n): two[i, :k] = ids[i, :k]; two[i, k:2 * k] = ids[i, :k]; att[i, :2 * k] = 1   # the padding value does not matter: it is masked
+            h = self.backbone.model.language_model(input_ids=two, attention_mask=att, use_cache=False, return_dict=True).last_hidden_state
+            second = h.new_zeros(len(n), w, h.shape[-1])
+            for i, k in enumerate(n): second[i, :k] = h[i, k:2 * k]
+            from cleffy.model import _RowCast
+            t = next(self.head.parameters()).dtype
+            return self.head(second.to(t), ids, mask, batch["records"], _RowCast(self.backbone.get_output_embeddings().weight, t))
+    return Twice
+
+
 def load_set(path, limit=0):
     out = []
     for l in open(path):
@@ -37,6 +55,7 @@ def row(item, probs):
 def main():
     global _TOK
     ap = argparse.ArgumentParser(); ap.add_argument("qwen4"); ap.add_argument("out"); ap.add_argument("--sets", nargs="+", required=True); ap.add_argument("--weights", nargs="+", required=True)
+    ap.add_argument("--twice", nargs="*", default=[], help="weights that read the whole request twice; the head sees the second reading (arXiv 2309.06275)")
     ap.add_argument("--only", nargs="*", default=[], help="WEIGHTS:SET,SET limits one set of weights to these sets")
     ap.add_argument("--budget", type=int, default=16384); ap.add_argument("--limit", type=int, default=0); ap.add_argument("--lora-rank", type=int, default=256); ap.add_argument("--lora-from", type=int, default=25); a = ap.parse_args()
     from transformers import AutoTokenizer
@@ -48,14 +67,14 @@ def main():
     from train_head import batches_by_budget, forward_split
     backbone = load_backbone(a.qwen4, device="cuda"); add_lora(backbone, a.lora_rank, a.lora_rank, a.lora_from); dev = torch.device("cuda")
     for name, d in (w.split("=", 1) for w in a.weights):
-        head = load_head(f"{d}/head", device="cuda").float(); load_lora(backbone, f"{d}/lora"); model = CleffyModel(backbone, head); head.eval(); backbone.eval(); os.makedirs(f"{a.out}/{name}", exist_ok=True)
+        head = load_head(f"{d}/head", device="cuda").float(); load_lora(backbone, f"{d}/lora"); k = 2 if name in a.twice else 1; model = (reading_twice(CleffyModel) if k == 2 else CleffyModel)(backbone, head); head.eval(); backbone.eval(); os.makedirs(f"{a.out}/{name}", exist_ok=True)
         want = next((o.split(":")[1].split(",") for o in a.only if o.split(":")[0] == name), list(sets))
         for s, items in ((k, sets[k]) for k in want):
             path = f"{a.out}/{name}/{s}.jsonl"
             if os.path.exists(path): continue
             t0, n = time.time(), 0
             with torch.no_grad(), open(path + ".tmp", "w") as f:
-                for b in batches_by_budget([x for x in zip(items, encs[s]) if x[1] is not None], a.budget, lambda x: len(x[1].input_ids)):
+                for b in batches_by_budget([x for x in zip(items, encs[s]) if x[1] is not None], a.budget, lambda x: k * len(x[1].input_ids)):
                     for (it, e), lg in zip(b, forward_split(model, [e for _, e in b], tok.pad_token_id, dev)):
                         f.write(json.dumps(row(it, {q.question_id: dict(zip(q.option_ids, z.float().softmax(-1).tolist())) for q, z in zip(e.questions, lg)})) + "\n"); n += 1
             os.rename(path + ".tmp", path); print(f"=== scored {name} {s} {n} of {len(items)} records in {time.time() - t0:.0f} s", flush=True)
