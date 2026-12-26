@@ -18,7 +18,7 @@ def item(rid, n, weight=1.0, mate=None):
     return T.Item(rid, Enc(n), [(g, t, False)], weight, "x", mate)
 
 
-T.collate_records = lambda encs, pad, dev: encs
+T.collate_records = lambda encs, pad, dev: {"encs": encs}
 lin = torch.nn.Linear(3, 4)
 A = types.SimpleNamespace(smoothing=0.05, kl=1.0, brier=0.5, rps=0.5, cons=0.0)
 KEYS = ("loss", "ce", "kl", "brier", "rps", "cons")
@@ -26,7 +26,8 @@ KEYS = ("loss", "ce", "kl", "brier", "rps", "cons")
 
 class Stub(torch.nn.Module):
     limit = 2   # raise OutOfMemoryError for more records than this
-    def forward(self, encs):
+    def forward(self, batch):
+        encs = batch["encs"]
         if len(encs) > Stub.limit:
             raise torch.OutOfMemoryError("fake")
         return [[lin(torch.full((3,), float(len(e.input_ids))))] for e in encs]

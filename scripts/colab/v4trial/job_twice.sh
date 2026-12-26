@@ -1,5 +1,5 @@
 #!/bin/bash
-# Arm A (known answers) reading each request twice, on the index sample, the held-out sources and the unseen set. AG News is also read once, to show this runtime repeats the trial's numbers.
+# (Ran at commit 7a788d5, where --budget counted the doubled tokens.) Arm A (known answers) reading each request twice, on the index sample, the held-out sources and the unseen set. AG News is also read once, to show this runtime repeats the trial's numbers.
 QREV=849378c8db0d4537b7c6731738147378729d8920
 unset UV_SYSTEM_PYTHON; cd /content; export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_XET_HIGH_PERFORMANCE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 USE_HUB_KERNELS=NO PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 mkdir -p models logs ok out; say(){ echo "=== $(date +%T) $*"; }; die(){ say "JOB-FAILED $*"; echo "RUN-DONE failed"; exit 1; }

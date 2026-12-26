@@ -230,8 +230,30 @@ def load_lora(backbone: Any, path: str | Path) -> None:
                 p.copy_(saved[n].to(p.device, p.dtype))
 
 
+def repeat_requests(ids: torch.Tensor, mask: torch.Tensor, repeat: list[int]) -> tuple[torch.Tensor, torch.Tensor]:
+    """Each right-padded request written repeat[i] times in a row (1 or 2), padded again on the right."""
+    lengths = mask.sum(1).tolist()
+    width = max(n * k for n, k in zip(lengths, repeat))
+    out = ids.new_full((len(lengths), width), int(ids[0, 0]))   # the padding value does not matter: it is masked
+    out_mask = mask.new_zeros((len(lengths), width))
+    for i, (n, k) in enumerate(zip(lengths, repeat)):
+        out[i, : n * k] = ids[i, :n].repeat(k)
+        out_mask[i, : n * k] = 1
+    return out, out_mask
+
+
+def last_reading(hidden: torch.Tensor, mask: torch.Tensor, repeat: list[int]) -> torch.Tensor:
+    """The hidden states of each request's last reading, back in the original positions."""
+    skip = mask.sum(1) * (torch.tensor(repeat, device=mask.device) - 1)
+    index = (torch.arange(mask.shape[1], device=mask.device)[None] + skip[:, None]).clamp_max(hidden.shape[1] - 1)
+    return hidden.gather(1, index[..., None].expand(-1, -1, hidden.shape[-1]))
+
+
 class CleffyModel(torch.nn.Module):
-    """Backbone + head. With a frozen backbone the backbone runs without gradients (phase 2)."""
+    """Backbone + head. With a frozen backbone the backbone runs without gradients (phase 2).
+
+    batch["repeat"] (optional, one number per record): 2 makes the backbone read that request twice in a row, and the head
+    uses the hidden states of the second reading (arXiv 2309.06275)."""
 
     def __init__(self, backbone: Any, head: JointSchemaHead, train_backbone: bool = False) -> None:
         super().__init__()
@@ -240,6 +262,9 @@ class CleffyModel(torch.nn.Module):
     def forward(self, batch: dict[str, Any]) -> list[list[torch.Tensor]]:
         text_model = self.backbone.model.language_model
         media = batch.get("media") or {}
+        repeat = batch.get("repeat")
+        if repeat and max(repeat) > 1 and "mm_token_type_ids" in media:
+            raise ValueError("reading twice is not implemented for records with images")
         with torch.set_grad_enabled(self.train_backbone and torch.is_grad_enabled()):
             if "mm_token_type_ids" in media:   # at least one record has images: the full model merges vision features
                 pixel_values, grid = load_pixels(batch["records"], batch["input_ids"].device)
@@ -248,8 +273,12 @@ class CleffyModel(torch.nn.Module):
                                              mm_token_type_ids=media["mm_token_type_ids"],
                                              use_cache=False, return_dict=True).last_hidden_state
             else:
-                hidden = text_model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"],
-                                    use_cache=False, return_dict=True).last_hidden_state
+                ids, mask = batch["input_ids"], batch["attention_mask"]
+                if repeat:
+                    ids, mask = repeat_requests(ids, mask, repeat)
+                hidden = text_model(input_ids=ids, attention_mask=mask, use_cache=False, return_dict=True).last_hidden_state
+                if repeat:
+                    hidden = last_reading(hidden, batch["attention_mask"], repeat)
         head_dtype = next(self.head.parameters()).dtype
         lexical = self.backbone.get_output_embeddings().weight
         return self.head(hidden.to(head_dtype), batch["input_ids"], batch["attention_mask"], batch["records"],

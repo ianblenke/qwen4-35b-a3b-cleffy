@@ -45,8 +45,8 @@ def _encode_eval(item):
 
 
 # mate: for an aliased item, (id of its canonical copy, {question id: index that reorders its options into the canonical order,
-# or None when the option ids are identical}); None for everything else
-Item = collections.namedtuple("Item", "rid enc targets weight source mate")
+# or None when the option ids are identical}); None for everything else. reps: 2 when the backbone reads the record twice in a row
+Item = collections.namedtuple("Item", "rid enc targets weight source mate reps", defaults=(1,))
 
 
 def _readable(name):   # the option-name rendering build_train.alias() uses
@@ -134,9 +134,18 @@ def batches_by_budget(items, budget, length):
     return out
 
 
+def item_size(it):
+    return it.reps * len(it.enc.input_ids)
+
+
+def readings(rid, length, share, limit):
+    """2 for about `share` of the record groups, if the doubled record stays within `limit` tokens; otherwise 1."""
+    return 2 if zlib.crc32(f"twice:{group(rid)}".encode()) % 10000 < share * 10000 and 2 * length <= limit else 1
+
+
 def unit_batches(units, budget):
     """Batch units (a canonical record with its aliased copy, or one record) by padded size, keeping each unit whole."""
-    size = lambda u: max(len(it.enc.input_ids) for it in u)
+    size = lambda u: max(item_size(it) for it in u)
     out, cur, n = [], [], 0
     for u in sorted(units, key=size):
         if cur and size(u) * (n + len(u)) > budget:
@@ -170,17 +179,18 @@ def consistency(items, logits):
     return total, n
 
 
-def forward_split(model, encs, pad, device):
+def forward_split(model, encs, pad, device, reps=None):
     """Per-record logits for a list of encoded records; a batch that runs out of GPU memory is split in half.
     The retry runs after the except block: inside it the failed attempt's tensors are still held by the traceback."""
     try:
-        return model(collate_records(encs, pad, device))
+        return model({**collate_records(encs, pad, device), "repeat": reps})
     except torch.OutOfMemoryError:
         if len(encs) == 1:
             raise
     torch.cuda.empty_cache()
     half = len(encs) // 2
-    return forward_split(model, encs[:half], pad, device) + forward_split(model, encs[half:], pad, device)
+    return (forward_split(model, encs[:half], pad, device, reps and reps[:half])
+            + forward_split(model, encs[half:], pad, device, reps and reps[half:]))
 
 
 def train_batch(model, units, total_w, a, pad, device, acc):
@@ -189,7 +199,7 @@ def train_batch(model, units, total_w, a, pad, device, acc):
     the halves (split between units, so a pair stays together) run one after the other and their gradients add up."""
     items = [it for u in units for it in u]
     try:
-        logits = model(collate_records([it.enc for it in items], pad, device))
+        logits = model({**collate_records([it.enc for it in items], pad, device), "repeat": [it.reps for it in items]})
         loss_sum = 0.0
         for it, lg in zip(items, logits):
             rec = 0.0
@@ -225,6 +235,9 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--budget", type=int, default=32768, help="padded tokens per batch")
+    ap.add_argument("--accum", type=int, default=1, help="batches per optimizer step; every record in the step counts equally")
+    ap.add_argument("--twice", type=float, default=0.0, help="share of the records the backbone reads twice in a row; the head sees the second reading")
+    ap.add_argument("--twice-max", type=int, default=12288, help="a record that would be longer than this when doubled is read once")
     ap.add_argument("--epochs", type=float, default=1.0)
     ap.add_argument("--max-hours", type=float, default=0, help="stop (and save) after this long; 0 = no limit")
     ap.add_argument("--lr", type=float, default=3e-4, help="head learning rate")
@@ -309,13 +322,14 @@ def main():
     data = []
     for rid, enc in encoded:
         source, weight, gold = meta[rid]
-        data.append(Item(rid, enc, make_targets(enc, gold, teacher.get(rid)), weight, source, mates.get(rid)))
+        data.append(Item(rid, enc, make_targets(enc, gold, teacher.get(rid)), weight, source, mates.get(rid),
+                         readings(rid, len(enc.input_ids), a.twice, a.twice_max)))
     del encoded, enc_by_id, teacher
     train = [d for d in data if not heldout(d.rid, a.heldout)]
     held = [d for d in data if heldout(d.rid, a.heldout)]
     random.Random(a.seed).shuffle(held)
     held = held[: a.heldout_max]
-    n_tok = sum(len(d.enc.input_ids) for d in train)
+    n_tok = sum(item_size(d) for d in train)
     by_rid = {d.rid: d for d in train}
     units, used = [], set()
     if a.cons:   # a canonical record and its aliased copy travel together, so their predictions can be compared
@@ -323,7 +337,7 @@ def main():
             if d.mate is not None and d.mate[0] in by_rid:
                 units.append([by_rid[d.mate[0]], d]); used.update((d.rid, d.mate[0]))
     units += [[d] for d in train if d.rid not in used]
-    print(f"{len(train)} train records ({n_tok} tokens, {sum(len(u) == 2 for u in units)} canonical/aliased pairs, "
+    print(f"{len(train)} train records ({n_tok} tokens, {sum(d.reps == 2 for d in train)} read twice, {sum(len(u) == 2 for u in units)} canonical/aliased pairs, "
           f"{unmatched} unmatched aliased questions), {len(held)} held out, "
           f"{sum(len(v) for v in evals.values())} eval items; prepared in {time.time() - t0:.0f} s", flush=True)
 
@@ -346,7 +360,8 @@ def main():
     opt = torch.optim.AdamW(groups)
 
     batches = unit_batches(units, a.budget)
-    total_steps = int(len(batches) * a.epochs)
+    per_epoch = len(batches) // a.accum   # a remainder of fewer than --accum batches is dropped; the shuffle picks which
+    total_steps = int(per_epoch * a.epochs)
     def lr_factor(step):
         if step < a.warmup:
             return (step + 1) / a.warmup
@@ -379,8 +394,8 @@ def main():
         dump = []   # per-item probabilities for --save-probs (final evaluation only)
         with torch.no_grad():
             rows, losses = [], []
-            for b in batches_by_budget(held, a.budget, lambda d: len(d.enc.input_ids)):
-                logits = forward_split(model, [d.enc for d in b], pad, device)
+            for b in batches_by_budget(held, a.budget, item_size):
+                logits = forward_split(model, [d.enc for d in b], pad, device, [d.reps for d in b])
                 for it, lg in zip(b, logits):
                     source = it.source
                     for q, z, (g, t, sc) in zip(it.enc.questions, lg, it.targets):
@@ -450,20 +465,21 @@ def main():
     acc = {"loss": 0.0, "ce": 0.0, "kl": 0.0, "brier": 0.0, "rps": 0.0, "cons": 0.0, "n": 0, "tok": 0}
     stopped = "done"
     while step < total_steps:
-        epoch, pos = divmod(step, len(batches))
+        epoch, pos = divmod(step, per_epoch)
         order = list(range(len(batches)))
         random.Random((a.seed if a.order_seed is None else a.order_seed) + epoch).shuffle(order)
-        b = batches[order[pos]]
+        now_batches = [batches[i] for i in order[pos * a.accum: (pos + 1) * a.accum]]
         for g_ in opt.param_groups:
             g_["lr"] = g_["base"] * lr_factor(step)
-        total_w = sum(it.weight for u in b for it in u)
+        total_w = sum(it.weight for b in now_batches for u in b for it in u)
         opt.zero_grad(set_to_none=True)
-        train_batch(model, b, total_w, a, pad, device, acc)
+        for b in now_batches:
+            train_batch(model, b, total_w, a, pad, device, acc)
         torch.nn.utils.clip_grad_norm_([p for g_ in groups for p in g_["params"]], 1.0)
         opt.step()
         step += 1
         acc["n"] += total_w
-        acc["tok"] += sum(len(it.enc.input_ids) for u in b for it in u)
+        acc["tok"] += sum(item_size(it) for b in now_batches for u in b for it in u)
         now = time.time()
         if now - last_log > 60:
             n = max(acc["n"], 1e-9)
