@@ -11,6 +11,11 @@
 - n4ze3m/typed-decisions-synth (MIT): training. Its own soft labels were dropped and replaced by the teachers'.
 - helmo/synthetic-typed-decisions (MIT): training at half weight.
 - LocalLLaMA/typed-decisions (Apache-2.0): held-out evaluation only, never trained on.
+- tasksource/tasksource-jev-typed-decisions (mixed source terms; cite tasksource): v4 training on 341 of its sources, and 40 others as a test. Every
+  source with its licence tag is listed in `docs/v4-sources.tsv`; the tags are the collection's own best effort, see `docs/datasets.md`.
+- Team-ACE/ToolACE (Apache-2.0): v4 training (tool questions). NousResearch/hermes-function-calling-v1 (Apache-2.0): list test only.
+- Decision Index kit (github.com/apolinario/decision-index): used for scoring; its suite is not redistributed.
+- Cloudflare Clef-2 (Cloudflare/clef-2, Apache-2.0): teacher for v3 and for the replayed records in v4.
 - AG News (fancyzhx/ag_news, licence unknown on the card; original corpus offered for research use) and Emotion
   (dair-ai/emotion, "other": educational and research purposes): evaluation only, aggregate scores only. No item text from
   either is published.

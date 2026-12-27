@@ -48,3 +48,12 @@ Tool use and intent (for tool-select, tool-pick, route):
 
 Open point: the household-shaped decisions (addressee, reply-length, paper-score, memory-worth) have no public set. The only
 source is the deployment's own logs, which stay local and are never released.
+
+## v4 training data (2026-12-27)
+
+- `tasksource/tasksource-jev-typed-decisions` (card: "other", mixed source terms): 60,000 records from the 341 sources whose `license_use` field says "commercial", at most 278 each, plus 1,964 test records
+  from 40 other sources. The card calls that field a best-effort classification, not legal clearance. We did not check each source. Tags and record counts: [`v4-sources.tsv`](v4-sources.tsv).
+- About 15% of the 60,000 records carry share-alike tags (CC BY-SA) and about 3% GPL-family tags.
+- Known wrong tag: `blog_authorship_corpus` (546 records) says Apache-2.0, but the dataset's own page (read 2026-12-27) allows non-commercial research use only. Leave it out of a next version.
+- `Team-ACE/ToolACE` (Apache-2.0): tool questions. The same 341 sources also gave the checklist records (10,000 records together).
+- Test only: `NousResearch/hermes-function-calling-v1` (Apache-2.0, includes the Glaive-derived sets) for the list test, and the Decision Index suite, which we rebuilt locally and do not redistribute.

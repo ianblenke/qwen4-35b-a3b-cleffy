@@ -1,0 +1,382 @@
+source	licence tag	records	used for
+acceptability-prediction/binary_votes	apache-2.0	269	training
+acceptability-prediction/rating_votes	apache-2.0	270	training
+agent_action_safety	apache-2.0	268	training
+amazon_counterfactual/en	cc-by-4.0	272	training
+amazon_polarity/amazon_polarity	apache-2.0	267	training
+arct	apache-2.0	274	training
+args_me	cc-by-4.0, CC BY 4.0 (DPI)	274	training
+autotnli	apache-2.0	35	training
+babi_nli/basic-coreference	bsd	214	training
+babi_nli/basic-deduction	bsd	204	training
+babi_nli/basic-induction	bsd	216	training
+babi_nli/compound-coreference	bsd	218	training
+babi_nli/conjunction	bsd	215	training
+babi_nli/counting	bsd	207	training
+babi_nli/indefinite-knowledge	bsd	213	training
+babi_nli/lists-sets	bsd	212	training
+babi_nli/path-finding	bsd	209	training
+babi_nli/positional-reasoning	bsd	209	training
+babi_nli/simple-negation	bsd	217	training
+babi_nli/single-supporting-fact	bsd	210	training
+babi_nli/size-reasoning	bsd	212	training
+babi_nli/three-arg-relations	bsd	213	training
+babi_nli/three-supporting-facts	bsd	201	training
+babi_nli/time-reasoning	bsd	206	training
+babi_nli/two-arg-relations	bsd	205	training
+babi_nli/two-supporting-facts	bsd	215	training
+babi_nli/yes-no-questions	bsd	214	training
+balanced-copa	cc-by-4.0, BSD 2-Clause License (DPI)	177	training
+blog_authorship_corpus/age	apache-2.0	270	training
+blog_authorship_corpus/gender	apache-2.0, Custom (DPI)	276	training
+breaking_nli	CC BY-SA 4.0 (DPI)	269	training
+cebab/ambiance	cc-by-4.0, cc-by-4.0 (original source)	48	training
+cebab/food	cc-by-4.0, cc-by-4.0 (original source)	50	training
+cebab/noise	cc-by-4.0, cc-by-4.0 (original source)	54	training
+cebab/rating	cc-by-4.0, cc-by-4.0 (original source)	58	training
+cebab/service	cc-by-4.0, cc-by-4.0 (original source)	57	training
+cicero	mit	265	training
+circa	cc-by-4.0	269	training
+civil_comments/identity_attack_share	cc0-1.0	182	training
+civil_comments/insult_share	cc0-1.0	271	training
+civil_comments/obscene_share	cc0-1.0	100	training
+civil_comments/severe_toxicity_share	cc0-1.0	4	training
+civil_comments/sexual_explicit_share	cc0-1.0	52	training
+civil_comments/threat_share	cc0-1.0	100	training
+civil_comments/toxicity_share	cc0-1.0	270	training
+clcd-english	apache-2.0	269	training
+cloth	mit	272	training
+comve	cc-by-sa-4.0, cc-by-sa-4.0 (original source)	167	training
+CONDAQA	apache-2.0, Apache License 2.0 (DPI)	271	training
+corr2cause	mit	272	training
+cosmos_qa	cc-by-4.0	275	training
+CREAK	CC BY-SA 4.0 (DPI)	266	training
+cycic_classification	apache-2.0	269	training
+cycic_multiplechoice	apache-2.0	273	training
+dgen	mit	270	training
+discosense	apache-2.0, apache-2.0 (original source)	272	training
+discovery/discovery	apache-2.0	265	training
+disrpt/eng.dep.scidtb.rels	apache-2.0	272	training
+dnd_style_intents	apache-2.0	271	training
+doc-nli	bsd	270	training
+docred	mit	273	training
+dynahate	gpl	270	training
+dynasent/r1_votes	CC BY 4.0 (DPI)	274	training
+dynasent/r2_votes	CC BY 4.0 (DPI)	274	training
+e-CARE	BSD 2-Clause License (DPI)	269	training
+edos	cc0-1.0	107	training
+equate	apache-2.0	130	training
+ethos/multilabel	agpl-3.0	265	training
+faithdial/grounding	mit, mit (original source)	94	training
+feasibilityQA	mit	274	training
+fever-evidence-related	cc-by-sa-3.0, gpl-3.0, CC BY-SA 4.0 (DPI)	271	training
+fig-qa	mit	270	training
+FOL-nli	apache-2.0	272	training
+folio	cc, CC BY-SA 4.0 (DPI)	271	training
+github-issue-similarity	mit	269	training
+go_emotions/simplified	apache-2.0	273	training
+goal-step-wikihow/goal	mit	269	training
+goal-step-wikihow/order	mit	266	training
+goal-step-wikihow/step	mit	271	training
+google_wellformed_query	cc-by-sa-4.0	274	training
+hate_speech18	cc-by-sa-3.0, CC BY-SA 3.0 (DPI)	274	training
+HatemojiBuild	cc-by-4.0	274	training
+hatexplain/majority	cc-by-4.0	265	training
+head_qa/en	mit, other	269	training
+headline_cause/en_simple	cc0-1.0	270	training
+health_fact	mit	271	training
+HelpSteer/coherence	cc-by-4.0, CC BY 4.0 (DPI)	271	training
+HelpSteer/complexity	cc-by-4.0, CC BY 4.0 (DPI)	273	training
+HelpSteer/correctness	cc-by-4.0, CC BY 4.0 (DPI)	271	training
+HelpSteer/helpfulness	cc-by-4.0, CC BY 4.0 (DPI)	270	training
+HelpSteer/verbosity	cc-by-4.0, CC BY 4.0 (DPI)	276	training
+HelpSteer2/coherence	cc-by-4.0	274	training
+HelpSteer2/complexity	cc-by-4.0	272	training
+HelpSteer2/correctness	cc-by-4.0	270	training
+HelpSteer2/helpfulness	cc-by-4.0	262	training
+HelpSteer2/verbosity	cc-by-4.0	271	training
+HelpSteer3/edit_quality	cc-by-4.0	272	training
+HelpSteer3/feedback	cc-by-4.0	272	training
+HelpSteer3/preference	cc-by-4.0	270	training
+HelpSteer3/preference_strength	cc-by-4.0	266	training
+HelpSteer3/principle	cc-by-4.0	275	training
+hh-rlhf/harmless-base	MIT License (DPI)	269	training
+hh-rlhf/helpful-base	MIT License (DPI)	274	training
+hh-rlhf/helpful-online	MIT License (DPI)	270	training
+hh-rlhf/helpful-rejection-sampled	MIT License (DPI)	275	training
+hope_edi/english	cc-by-4.0	272	training
+hotpotqa/supporting-fact	cc-by-sa-4.0	87	training
+hyperpartisan_news	CC BY 4.0 (DPI)	191	training
+I2D2	apache-2.0	273	training
+implicatures	gpl	178	training
+infotabs	apache-2.0 (original source)	104	training
+it-support-tickets	cc-by-4.0	270	training
+jigsaw_toxicity	apache-2.0	271	training
+knowref60k	cc-by-4.0, cc-by-4.0 (original source)	186	training
+lex_glue/case_hold	cc-by-4.0	263	training
+lex_glue/ledgar	cc-by-4.0	277	training
+lex_glue/scotus	cc-by-4.0, Custom (DPI)	272	training
+lex_glue/unfair_tos	cc-by-4.0	272	training
+logical-entailment	apache-2.0	271	training
+lonli	mit	271	training
+magpie/idiomatic	mit, cc-by-4.0 (original source)	104	training
+mams/atsa	apache-2.0 (original source)	128	training
+math_qa	apache-2.0	274	training
+maud/antitrust-efforts	cc-by-4.0	35	training
+maud/bringdown-timing	cc-by-4.0	21	training
+maud/consideration	cc-by-4.0	24	training
+maud/ordinary-course-consent	cc-by-4.0	13	training
+maud/ordinary-course-efforts	cc-by-4.0	32	training
+maud/specific-performance	cc-by-4.0	11	training
+medmcqa	apache-2.0	271	training
+MedQA-USMLE-4-options-hf	cc-by-sa-4.0	272	training
+mindgames	apache-2.0, Apache License 2.0 (DPI)	273	training
+monotonicity-entailment	apache-2.0	269	training
+moral_stories/full	mit, MIT License (DPI)	273	training
+MSciNLI	cc-by-sa-4.0	266	training
+multidogo/airline/intent	other, cdla-permissive-1.0 (original source)	54	training
+multidogo/fastfood/intent	other, cdla-permissive-1.0 (original source)	54	training
+multidogo/finance/intent	other, cdla-permissive-1.0 (original source)	54	training
+multidogo/insurance/intent	other, cdla-permissive-1.0 (original source)	50	training
+multidogo/media/intent	other, cdla-permissive-1.0 (original source)	51	training
+multidogo/software/intent	other, cdla-permissive-1.0 (original source)	61	training
+multilingual/AfriSenti-twitter-sentiment/amh	cc-by-4.0	122	training
+multilingual/AfriSenti-twitter-sentiment/arq	cc-by-4.0	120	training
+multilingual/AfriSenti-twitter-sentiment/ary	cc-by-4.0	109	training
+multilingual/AfriSenti-twitter-sentiment/hau	cc-by-4.0	109	training
+multilingual/AfriSenti-twitter-sentiment/ibo	cc-by-4.0	108	training
+multilingual/AfriSenti-twitter-sentiment/kin	cc-by-4.0	113	training
+multilingual/AfriSenti-twitter-sentiment/pcm	cc-by-4.0	108	training
+multilingual/AfriSenti-twitter-sentiment/por	cc-by-4.0	122	training
+multilingual/AfriSenti-twitter-sentiment/swa	cc-by-4.0	113	training
+multilingual/AfriSenti-twitter-sentiment/tso	cc-by-4.0	101	training
+multilingual/AfriSenti-twitter-sentiment/twi	cc-by-4.0	89	training
+multilingual/AfriSenti-twitter-sentiment/yor	cc-by-4.0	97	training
+multilingual/americas_nli/all_languages	cc-by-sa-4.0	272	training
+multilingual/disrpt/deu.rst.pcc.rels	apache-2.0	176	training
+multilingual/disrpt/eus.rst.ert.rels	apache-2.0	247	training
+multilingual/disrpt/fas.rst.prstc.rels	apache-2.0	230	training
+multilingual/disrpt/fra.sdrt.annodis.rels	apache-2.0	207	training
+multilingual/disrpt/nld.rst.nldt.rels	apache-2.0	267	training
+multilingual/disrpt/por.rst.cstn.rels	apache-2.0	250	training
+multilingual/disrpt/rus.rst.rrt.rels	apache-2.0	214	training
+multilingual/disrpt/spa.rst.rststb.rels	apache-2.0	259	training
+multilingual/disrpt/tha.pdtb.tdtb.rels	apache-2.0	252	training
+multilingual/disrpt/zho.rst.gcdt.rels	apache-2.0	192	training
+multilingual/exams/multilingual	cc-by-sa-4.0	271	training
+multilingual/klue/nli	cc-by-sa-4.0	241	training
+multilingual/klue/sts	cc-by-sa-4.0	44	training
+multilingual/klue/ynat	cc-by-sa-4.0	272	training
+multilingual/masakhanews/amh	afl-3.0	100	training
+multilingual/masakhanews/eng	afl-3.0	138	training
+multilingual/masakhanews/fra	afl-3.0	93	training
+multilingual/masakhanews/hau	afl-3.0	135	training
+multilingual/masakhanews/ibo	afl-3.0	132	training
+multilingual/masakhanews/lin	afl-3.0	105	training
+multilingual/masakhanews/lug	afl-3.0	103	training
+multilingual/masakhanews/orm	afl-3.0	103	training
+multilingual/masakhanews/pcm	afl-3.0	83	training
+multilingual/masakhanews/run	afl-3.0	139	training
+multilingual/masakhanews/sna	afl-3.0	103	training
+multilingual/masakhanews/som	afl-3.0	144	training
+multilingual/masakhanews/swa	afl-3.0	140	training
+multilingual/masakhanews/tir	afl-3.0	146	training
+multilingual/masakhanews/xho	afl-3.0	106	training
+multilingual/masakhanews/yor	afl-3.0	106	training
+multilingual/massive	cc-by-4.0	273	training
+multilingual/miam	cc-by-sa-4.0	270	training
+multilingual/MLMA_hate_speech	mit	266	training
+multilingual/mtop	cc-by-sa-4.0	271	training
+multilingual/multilingual-sentiments/all	apache-2.0	265	training
+multilingual/NusaX-senti/ace	cc-by-sa-4.0	113	training
+multilingual/NusaX-senti/ban	cc-by-sa-4.0	114	training
+multilingual/NusaX-senti/bbc	cc-by-sa-4.0	106	training
+multilingual/NusaX-senti/bjn	cc-by-sa-4.0	119	training
+multilingual/NusaX-senti/bug	cc-by-sa-4.0	98	training
+multilingual/NusaX-senti/eng	cc-by-sa-4.0	113	training
+multilingual/NusaX-senti/ind	cc-by-sa-4.0	114	training
+multilingual/NusaX-senti/jav	cc-by-sa-4.0	108	training
+multilingual/NusaX-senti/mad	cc-by-sa-4.0	105	training
+multilingual/NusaX-senti/min	cc-by-sa-4.0	110	training
+multilingual/NusaX-senti/nij	cc-by-sa-4.0	98	training
+multilingual/NusaX-senti/sun	cc-by-sa-4.0	118	training
+multilingual/offenseval_dravidian/kannada	cc-by-4.0	260	training
+multilingual/offenseval_dravidian/malayalam	cc-by-4.0	271	training
+multilingual/offenseval_dravidian/tamil	cc-by-4.0	270	training
+multilingual/tweet_sentiment_multilingual	cc-by-3.0	269	training
+multilingual/universal-joy	gpl	269	training
+multilingual/wili_2018	odbl	270	training
+multilingual/x-stance	mit	75	training
+multilingual/xcopa/et	cc-by-4.0	10	training
+multilingual/xcopa/ht	cc-by-4.0	9	training
+multilingual/xcopa/id	cc-by-4.0	9	training
+multilingual/xcopa/it	cc-by-4.0	11	training
+multilingual/xcopa/qu	cc-by-4.0	11	training
+multilingual/xcopa/sw	cc-by-4.0	12	training
+multilingual/xcopa/ta	cc-by-4.0	11	training
+multilingual/xcopa/th	cc-by-4.0	11	training
+multilingual/xcopa/tr	cc-by-4.0	11	training
+multilingual/xcopa/translation-et	cc-by-4.0	12	training
+multilingual/xcopa/translation-ht	cc-by-4.0	10	training
+multilingual/xcopa/translation-id	cc-by-4.0	10	training
+multilingual/xcopa/translation-it	cc-by-4.0	12	training
+multilingual/xcopa/translation-sw	cc-by-4.0	9	training
+multilingual/xcopa/translation-ta	cc-by-4.0	9	training
+multilingual/xcopa/translation-th	cc-by-4.0	9	training
+multilingual/xcopa/translation-tr	cc-by-4.0	11	training
+multilingual/xcopa/translation-vi	cc-by-4.0	11	training
+multilingual/xcopa/translation-zh	cc-by-4.0	10	training
+multilingual/xcopa/vi	cc-by-4.0	10	training
+multilingual/xcopa/zh	cc-by-4.0	10	training
+multilingual/xstory_cloze/ar	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	28	training
+multilingual/xstory_cloze/en	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	27	training
+multilingual/xstory_cloze/es	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	29	training
+multilingual/xstory_cloze/eu	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	30	training
+multilingual/xstory_cloze/hi	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	25	training
+multilingual/xstory_cloze/id	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	23	training
+multilingual/xstory_cloze/my	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	31	training
+multilingual/xstory_cloze/ru	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	28	training
+multilingual/xstory_cloze/sw	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	29	training
+multilingual/xstory_cloze/te	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	26	training
+multilingual/xstory_cloze/zh	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	29	training
+multiwoz22/categorical-slot	apache-2.0	93	training
+multiwoz22/dialogue-act	apache-2.0	97	training
+nan-nli	cc-by-sa-4.0	252	training
+naturallogic	apache-2.0	160	training
+nevir	mit	84	training
+newsmtsc	mit, MIT License (DPI)	124	training
+numer_sense	mit	272	training
+onestop_qa	cc-by-sa-4.0, CC BY-SA 4.0 (DPI)	271	training
+open_question_type	cc-by-4.0, CC BY 4.0 (DPI), Custom (DPI)	275	training
+PARADISE	mit	274	training
+PARARULE-Plus	mit	271	training
+patent-phrase-similarity	cc-by-4.0	276	training
+perspectrum/stance	cc-by-sa-4.0, cc-by-sa-4.0 (original source)	110	training
+poem_sentiment	cc-by-4.0	263	training
+probability_words_nli/reasoning_1hop	Apache License 2.0 (DPI), CC BY-SA 4.0 (DPI)	268	training
+probability_words_nli/reasoning_2hop	Apache License 2.0 (DPI), CC BY-SA 4.0 (DPI)	267	training
+PromptShield	apache-2.0	268	training
+prosocial-dialog/safety	cc-by-4.0, cc-by-4.0 (original source)	119	training
+proto_qa/proto_qa	cc-by-4.0	272	training
+qasc	cc-by-4.0	267	training
+qasper/yesno	cc-by-4.0, CC BY 4.0 (DPI)	10	training
+quac/answerability	mit	103	training
+quality	cc-by-4.0 (original source)	18	training
+quartz	cc-by-4.0	275	training
+recast/recast_factuality	CC BY-SA 4.0 (DPI)	16	training
+recast/recast_megaveridicality	CC BY-SA 4.0 (DPI)	18	training
+recast/recast_ner	CC BY-SA 4.0 (DPI)	12	training
+recast/recast_puns	CC BY-SA 4.0 (DPI)	16	training
+recast/recast_sentiment	CC BY-SA 4.0 (DPI)	18	training
+recast/recast_verbcorner	CC BY-SA 4.0 (DPI)	15	training
+recast/recast_verbnet	CC BY-SA 4.0 (DPI)	18	training
+redial/preference	cc-by-4.0	108	training
+resnli	cc-by-4.0	272	training
+robust_nli/IS_CS	CC BY-SA 4.0 (DPI), MIT License (DPI), OANC (DPI)	17	training
+robust_nli/LI_LI	CC BY-SA 4.0 (DPI), MIT License (DPI), OANC (DPI)	16	training
+robust_nli/PI_CD	CC BY-SA 4.0 (DPI), MIT License (DPI), OANC (DPI)	19	training
+robust_nli/PI_SP	CC BY-SA 4.0 (DPI), MIT License (DPI), OANC (DPI)	23	training
+robust_nli/ST_LM	CC BY-SA 4.0 (DPI), MIT License (DPI), OANC (DPI)	17	training
+robust_nli/ST_NE	CC BY-SA 4.0 (DPI), MIT License (DPI), OANC (DPI)	13	training
+robust_nli/ST_SE	CC BY-SA 4.0 (DPI), MIT License (DPI), OANC (DPI)	20	training
+robust_nli/ST_WO	CC BY-SA 4.0 (DPI), MIT License (DPI), OANC (DPI)	16	training
+robust_nli_is_sd	OANC (DPI)	11	training
+robust_nli_li_ts	OANC (DPI)	7	training
+ruletaker	apache-2.0, Apache License 2.0 (DPI)	276	training
+rumoureval_2019/RumourEval2019	cc-by-4.0, CC BY 4.0 (DPI), Custom (DPI)	270	training
+schema-guided/intent	cc-by-sa-4.0	141	training
+scientific-exaggeration-detection	gpl-3.0	92	training
+scinli	apache-2.0, CC BY-SA 4.0 (DPI)	275	training
+scone	cc0-1.0	34	training
+scruples/verdict_votes	apache-2.0, Custom (DPI)	273	training
+sem_eval_2010_task_8	CC0 1.0 (DPI)	272	training
+sentfin	mit	125	training
+sentihood/sentiment	cc-by-4.0	99	training
+shell-safety-v2	mit	264	training
+sherliic	CC BY 4.0 (DPI)	22	training
+silicone/maptask	cc-by-sa-4.0, CC BY 4.0 (DPI)	273	training
+sms_spam	CC BY 4.0 (DPI)	270	training
+snips_built_in_intents	cc0-1.0, CC0 1.0 (DPI)	271	training
+snli	cc-by-sa-4.0	273	training
+social_i_qa	CC BY 4.0 (DPI)	265	training
+SpaceNLI	mit	274	training
+spartqa-mchoice	mit	265	training
+spartqa-yn	apache-2.0	273	training
+spider/column	cc-by-sa-4.0	101	training
+squad-v2/answerability	cc-by-sa-4.0	113	training
+stackoverflow-questions	apache-2.0	268	training
+starcon	CC0 1.0 (DPI)	269	training
+stepgame	mit	265	training
+streusle/noun	cc-by-sa-4.0	90	training
+streusle/verb	cc-by-sa-4.0	95	training
+sts-companion	apache-2.0	271	training
+subjectivity	mit	270	training
+syntactic-augmentation-nli	mit	142	training
+tab/identifier	mit, mit (original source)	80	training
+tabfact	cc-by-4.0	97	training
+temporal-nli	apache-2.0	270	training
+Touche23-ValueEval	cc-by-4.0, CC BY 4.0 (DPI)	274	training
+tracie	apache-2.0	275	training
+TroFi	gpl, Custom (DPI)	268	training
+TuringBench	apache-2.0, Apache License 2.0 (DPI)	272	training
+tweets_hate_speech_detection	gpl-3.0	275	training
+twitter-financial-news-sentiment	mit	266	training
+ukpconvarg/convincingness	cc-by-4.0, cc-by-4.0 (original source)	155	training
+UNLI	mit	263	training
+utilitarianism	mit	160	training
+wands	mit	134	training
+webinstruct/binary	apache-2.0	97	training
+webinstruct/mc	apache-2.0	181	training
+wice	cc-by-sa-4.0	272	training
+wiki_hop/original	cc-by-sa-3.0	270	training
+wikimedqa/medwiki	apache-2.0	273	training
+wikipedia-detox/aggression	cc0-1.0	274	training
+wikipedia-detox/aggression_score	cc0-1.0	271	training
+wikipedia-detox/attack	cc0-1.0	274	training
+wikipedia-detox/toxicity	cc0-1.0	274	training
+wikipedia-detox/toxicity_score	cc0-1.0	268	training
+wildguardmix-cleaned/prompt_harm	odc-by	274	training
+wildguardmix-cleaned/response_harm	odc-by	273	training
+wildguardmix-cleaned/response_refusal	odc-by	267	training
+winowhy	mit	266	training
+wnut_17/wnut_17	cc-by-4.0	271	training
+acord	cc-by-4.0	50	test only
+ai2_arc/ARC-Challenge/challenge	cc-by-sa-4.0	50	test only
+ai2_arc/ARC-Easy/challenge	cc-by-sa-4.0	50	test only
+causal-news	cc0-1.0	50	test only
+causal-reasoning/transitivity	mit	50	test only
+codah/codah	odc-by	50	test only
+commonsense_qa	mit	50	test only
+commonsense_qa_2.0	cc-by-4.0	50	test only
+conceptrules_v2	mit, Custom (DPI)	50	test only
+cuad/answerability	cc-by-4.0	14	test only
+dbpedia_14/dbpedia_14	cc-by-sa-3.0	50	test only
+defeasible-nli/atomic	apache-2.0, MIT License (DPI)	50	test only
+defeasible-nli/snli	apache-2.0, MIT License (DPI)	50	test only
+defeasible-nli/social	apache-2.0	50	test only
+emo/emo2019	mpl-2.0	50	test only
+ethics/commonsense	mit	50	test only
+ethics/deontology	mit	50	test only
+ethics/justice	mit	50	test only
+ethics/virtue	mit	50	test only
+FLUTE	afl-3.0	50	test only
+fool-me-twice	apache-2.0	50	test only
+gap	apache-2.0, apache-2.0 (original source)	50	test only
+hallmarks-of-cancer/yesno	gpl-3.0	50	test only
+help-nli	cc, CC BY-SA 4.0 (DPI)	50	test only
+prm800k_dpo/solution	mit	50	test only
+prm800k_dpo/step	mit	50	test only
+prompt-injection-dataset	mit	50	test only
+Prompt-injection-dataset/full	apache-2.0	50	test only
+prompt-injections	apache-2.0	50	test only
+propsegment/nli	cc-by-4.0	50	test only
+sbic/intent	cc-by-4.0, cc-by-4.0 (original source)	50	test only
+sbic/offensiveness	cc-by-4.0, cc-by-4.0 (original source)	50	test only
+SDOH-NLI	cc-by-4.0	50	test only
+slurp/intent	cc-by-4.0	50	test only
+slurp/slot-type	cc-by-4.0	50	test only
+tomi-nli	gpl-3.0	50	test only
+vitaminc	cc-by-sa-3.0	50	test only
+websrc/element	cc-by-4.0	50	test only
+websrc/yesno	cc-by-4.0	50	test only
+winodict	cc-by-4.0	50	test only
