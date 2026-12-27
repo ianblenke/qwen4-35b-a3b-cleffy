@@ -193,13 +193,18 @@ def forward_split(model, encs, pad, device, reps=None):
             + forward_split(model, encs[half:], pad, device, reps and reps[half:]))
 
 
-def train_batch(model, units, total_w, a, pad, device, acc):
+def train_batch(model, units, total_w, a, pad, device, acc, once=False):
     """Forward, loss and backward for a batch of units, with gradients scaled by 1/total_w (the whole batch's weight).
     Only the forward and loss are retried after an out-of-memory error, so no gradient is ever half-applied;
-    the halves (split between units, so a pair stays together) run one after the other and their gradients add up."""
+    the halves (split between units, so a pair stays together) run one after the other and their gradients add up.
+    A single pair is kept whole even when it is over the budget. If both copies are long and read twice, it is read once instead; if that still does
+    not fit, the copies run on their own, without the consistency term. Only a single record read once that does not fit raises."""
     items = [it for u in units for it in u]
+    reps = [1 if once else getattr(it, "reps", 1) for it in items]
+    if len(units) == 1 and len(items) > 1 and len(items) * max(r * len(it.enc.input_ids) for r, it in zip(reps, items)) > 1.2 * getattr(a, "budget", math.inf):
+        reps = [1] * len(items)
     try:
-        logits = model({**collate_records([it.enc for it in items], pad, device), "repeat": [it.reps for it in items]})
+        logits = model({**collate_records([it.enc for it in items], pad, device), "repeat": reps})
         loss_sum = 0.0
         for it, lg in zip(items, logits):
             rec = 0.0
@@ -215,12 +220,17 @@ def train_batch(model, units, total_w, a, pad, device, acc):
                 acc["cons"] = acc["cons"] + cons.detach()
                 loss_sum = loss_sum + a.cons * cons
     except torch.OutOfMemoryError:
-        if len(units) == 1:
+        if len(items) == 1 and max(reps) == 1:
             raise
         loss_sum = None
-    if loss_sum is None:   # out of memory: retry as two halves, outside the except block
+    if loss_sum is None:   # out of memory: retry in smaller pieces, outside the except block
         logits = None
         torch.cuda.empty_cache()
+        if len(units) == 1:
+            print(f"out of memory on {len(items)} x {max(len(it.enc.input_ids) for it in items)} tokens read {max(reps)}x: {'read once' if max(reps) > 1 else 'one at a time'}", flush=True)
+            for part in ([units[0]] if max(reps) > 1 else [[it] for it in items]):
+                train_batch(model, [part], total_w, a, pad, device, acc, once=True)
+            return
         half = len(units) // 2
         train_batch(model, units[:half], total_w, a, pad, device, acc)
         train_batch(model, units[half:], total_w, a, pad, device, acc)
@@ -463,7 +473,7 @@ def main():
     step0 = step
     t_start = last_log = last_ckpt = last_eval = time.time()
     acc = {"loss": 0.0, "ce": 0.0, "kl": 0.0, "brier": 0.0, "rps": 0.0, "cons": 0.0, "n": 0, "tok": 0}
-    stopped = "done"
+    stopped, dropped = "done", 0
     while step < total_steps:
         epoch, pos = divmod(step, per_epoch)
         order = list(range(len(batches)))
@@ -473,8 +483,19 @@ def main():
             g_["lr"] = g_["base"] * lr_factor(step)
         total_w = sum(it.weight for b in now_batches for u in b for it in u)
         opt.zero_grad(set_to_none=True)
-        for b in now_batches:
-            train_batch(model, b, total_w, a, pad, device, acc)
+        lost = False
+        try:
+            for b in now_batches:
+                train_batch(model, b, total_w, a, pad, device, acc)
+        except torch.OutOfMemoryError:     # in the backward pass, or a record that never fits: gradients may be half applied, so this step is dropped
+            lost = True
+        if lost:
+            opt.zero_grad(set_to_none=True); torch.cuda.empty_cache()
+            step += 1; dropped += 1
+            print(f"step {step} dropped: out of memory ({dropped} so far)", flush=True)
+            if dropped > total_steps // 100 + 3:
+                raise RuntimeError("too many steps dropped for lack of memory")
+            continue
         torch.nn.utils.clip_grad_norm_([p for g_ in groups for p in g_["params"]], 1.0)
         opt.step()
         step += 1
@@ -500,7 +521,7 @@ def main():
     if a.lora_rank:
         save_lora(backbone, os.path.join(a.out, "lora"), a.lora_rank, a.lora_alpha or a.lora_rank, a.lora_from)
     res = evaluate(full=True)
-    res["stopped"] = stopped
+    res["stopped"], res["dropped_steps"] = stopped, dropped
     json.dump(res, open(os.path.join(a.out, "summary.json"), "w"), indent=1)
     print(f"TRAIN-DONE {stopped} at step {step}", flush=True)
 

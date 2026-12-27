@@ -50,6 +50,11 @@ try:
     run([[item("x", 3)]]); raise SystemExit("expected OOM")
 except torch.OutOfMemoryError:
     pass
+# 2b. a pair that does not fit runs one record at a time; without the consistency term the gradients are those of the pair
+pair = [[item("p", 3), item("p-a", 3)]]
+Stub.limit = 1; apart = run(pair)
+Stub.limit = 9; whole = run(pair)
+assert torch.allclose(apart[0], whole[0], atol=1e-6) and abs(apart[1] - whole[1]) < 1e-5
 # 3. forward_split keeps record order
 Stub.limit = 2
 out = T.forward_split(Stub(), [Enc(i + 1) for i in range(5)], 0, torch.device("cpu"))
