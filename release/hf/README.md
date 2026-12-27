@@ -18,6 +18,8 @@ datasets:
   - tasksource/procedural-typed-decisions
   - n4ze3m/typed-decisions-synth
   - helmo/synthetic-typed-decisions
+  - tasksource/tasksource-jev-typed-decisions
+  - Team-ACE/ToolACE
 ---
 
 # qwen4-35b-a3b-cleffy
@@ -57,6 +59,13 @@ Only the LoRA and the head are released; the Qwen4 backbone is not included. Tex
 > elsewhere), better calibrated on CLINC150, the picture sets, an unseen LocalLLaMA set and procedural records, worse
 > calibrated on AG News and Emotion, and still 2 to 4 points behind Clef-2 on public text. No GGUF adapter. Details:
 > `v3/README.md`.
+
+> ## v4 (broad known answers, read twice) is in the [`v4/`](v4/) folder
+>
+> v3 continued for one epoch on known answers from 341 public task sources, tool questions and checklists; it reads each request twice.
+> Our Decision Index sample 49.6 to 61.4, task sources never trained on 76.3% to 84.9%, lists of tools or checks fully right 50.6% to
+> 77.3%; about level on the public text tasks. Too careful on "select all that apply" with several right answers, twice the input tokens,
+> pictures not tested again (use v3 for those), and the training data has mixed licences. No GGUF adapter. Details: `v4/README.md`.
 
 ## Result in one paragraph
 
