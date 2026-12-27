@@ -1,0 +1,34 @@
+                                               v3       v3t        v4       v4t
+whole record right %
+  all lists                    n   591      50.6      46.7      73.3      77.3
+  all picks                    n   102      98.0      97.1      96.1      97.1
+  list: none right             n   117      73.5      67.5      86.3      83.8
+  list: one right              n   311      44.1      39.9      67.5      73.6
+  list: several right          n   163      46.6      44.8      74.8      79.8
+  pick: none fits              n    20      95.0      95.0      95.0      95.0
+  pick: one fits               n    82      98.8      97.6      96.3      97.6
+  check-single                 n   252      55.2      50.4      62.7      67.5
+  check-stack                  n    41      29.3      24.4      53.7      70.7
+  glaive-described             n    27      40.7       7.4      96.3      96.3
+  glaive-listed                n    58      67.2      60.3     100.0     100.0
+  glaive-pick                  n    49     100.0     100.0      98.0      98.0
+  hermes-described             n    68      29.4      32.4      79.4      83.8
+  hermes-listed                n   145      53.8      55.2      79.3      80.7
+  hermes-pick                  n    53      96.2      94.3      94.3      96.2
+single items in lists
+  false yes % of wrong items   n   591      17.8      26.3       2.3       2.2
+  missed yes % of right items  n   591      11.9       9.1      16.0      12.9
+  right items ranked on top %  n   444      82.4      84.0      89.2      90.5
+paired, whole record right (95% interval from resampling records)
+  lists: v3t minus v3 -3.9 (-7.8 to +0.0); only v3 right 75, only v3t right 52
+  picks: v3t minus v3 -1.0 (-4.9 to +2.0); only v3 right 2, only v3t right 1
+  lists: v4 minus v3 +22.7 (+18.4 to +26.9); only v3 right 30, only v4 right 164
+  picks: v4 minus v3 -2.0 (-4.9 to +0.0); only v3 right 2, only v4 right 0
+  lists: v4t minus v3 +26.7 (+22.5 to +31.0); only v3 right 20, only v4t right 178
+  picks: v4t minus v3 -1.0 (-3.9 to +2.0); only v3 right 2, only v4t right 1
+  lists: v4 minus v3t +26.6 (+22.0 to +30.8); only v3t right 35, only v4 right 192
+  picks: v4 minus v3t -1.0 (-5.9 to +2.9); only v3t right 3, only v4 right 2
+  lists: v4t minus v3t +30.6 (+26.2 to +34.9); only v3t right 19, only v4t right 200
+  picks: v4t minus v3t +0.0 (-2.9 to +2.9); only v3t right 1, only v4t right 1
+  lists: v4t minus v4 +4.1 (+1.7 to +6.6); only v4 right 17, only v4t right 41
+  picks: v4t minus v4 +1.0 (-2.9 to +3.9); only v4 right 1, only v4t right 2

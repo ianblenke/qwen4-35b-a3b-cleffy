@@ -1,0 +1,6 @@
+rows 300
+v3 | BFCL: requests with several items fully right 46/65, false yes 30/187, missed 2/100 | ACOS: requests with several items fully right 3/100, false yes 1984/5807, missed 9/28 | SATA-Bench: requests with several items fully right 26/100, false yes 63/581, missed 125/369
+A | BFCL: requests with several items fully right 40/65, false yes 40/187, missed 3/100 | ACOS: requests with several items fully right 2/100, false yes 2627/5807, missed 5/28 | SATA-Bench: requests with several items fully right 25/100, false yes 105/581, missed 106/369
+A2 | BFCL: requests with several items fully right 9/65, false yes 103/187, missed 11/100 | ACOS: requests with several items fully right 0/100, false yes 3167/5807, missed 2/28 | SATA-Bench: requests with several items fully right 14/100, false yes 199/581, missed 95/369
+v4 | BFCL: requests with several items fully right 61/65, false yes 1/187, missed 3/100 | ACOS: requests with several items fully right 42/100, false yes 67/5807, missed 15/28 | SATA-Bench: requests with several items fully right 11/100, false yes 8/581, missed 229/369
+v4t | BFCL: requests with several items fully right 61/65, false yes 1/187, missed 3/100 | ACOS: requests with several items fully right 67/100, false yes 29/5807, missed 16/28 | SATA-Bench: requests with several items fully right 13/100, false yes 13/581, missed 205/369

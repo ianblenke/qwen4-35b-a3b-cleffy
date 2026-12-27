@@ -1,0 +1,127 @@
+questions right % / calibration error                v3                 A                A2                v4               v4t
+  index              n  13999        72.6 / 0.022      68.5 / 0.041      64.7 / 0.062      86.8 / 0.071      89.1 / 0.070
+  heldout            n   2377        76.3 / 0.066      80.3 / 0.040      84.8 / 0.024      79.2 / 0.023      84.9 / 0.038
+  procedural         n   6110        91.7 / 0.069      90.4 / 0.061      91.6 / 0.049      90.8 / 0.065      93.6 / 0.069
+  localllama         n   2000        73.2 / 0.024      72.7 / 0.036      74.9 / 0.028      71.7 / 0.042      74.5 / 0.044
+  ag_news            n   1000        85.5 / 0.073      85.9 / 0.039      86.5 / 0.089      85.7 / 0.028      86.4 / 0.034
+  emotion            n   1000        54.5 / 0.243      55.5 / 0.063                 -      56.3 / 0.106      58.1 / 0.081
+  banking77          n   1000                   -      92.7 / 0.025                 -      92.2 / 0.023      93.0 / 0.020
+  clinc150           n   1000                   -      95.8 / 0.043                 -      96.6 / 0.032      96.4 / 0.039
+  index+heldout      n  16376        73.1 / 0.017      70.2 / 0.039      67.6 / 0.054      85.7 / 0.063      88.5 / 0.065
+
+paired, same questions
+  index              only v3 right  1129 | only A right   552 | net A  -4.1 points | p = 1e-45
+  index              only v3 right  2171 | only A2 right  1063 | net A2  -7.9 points | p = 4.4e-86
+  index              only v3 right   384 | only v4 right  2374 | net v4 +14.2 points | p = 0
+  index              only v3 right   342 | only v4t right  2650 | net v4t +16.5 points | p = 0
+  index              only A right  1715 | only A2 right  1184 | net A2  -3.8 points | p = 5.6e-23
+  index              only A right   422 | only v4 right  2989 | net v4 +18.3 points | p = 0
+  index              only A right   346 | only v4t right  3231 | net v4t +20.6 points | p = 0
+  index              only A2 right   659 | only v4 right  3757 | net v4 +22.1 points | p = 0
+  index              only A2 right   302 | only v4t right  3718 | net v4t +24.4 points | p = 0
+  index              only v4 right   215 | only v4t right   533 | net v4t  +2.3 points | p = 5.2e-32
+  heldout            only v3 right    78 | only A right   173 | net A  +4.0 points | p = 1.9e-09
+  heldout            only v3 right    80 | only A2 right   283 | net A2  +8.5 points | p = 1e-27
+  heldout            only v3 right   127 | only v4 right   196 | net v4  +2.9 points | p = 0.00015
+  heldout            only v3 right   104 | only v4t right   310 | net v4t  +8.7 points | p = 7.1e-25
+  heldout            only A right    75 | only A2 right   183 | net A2  +4.5 points | p = 1.4e-11
+  heldout            only A right   116 | only v4 right    90 | net v4  -1.1 points | p = 0.081
+  heldout            only A right    89 | only v4t right   200 | net v4t  +4.7 points | p = 5.7e-11
+  heldout            only A2 right   223 | only v4 right    89 | net v4  -5.6 points | p = 2e-14
+  heldout            only A2 right    80 | only v4t right    83 | net v4t  +0.1 points | p = 0.88
+  heldout            only v4 right    82 | only v4t right   219 | net v4t  +5.8 points | p = 1.5e-15
+  procedural         only v3 right   147 | only A right    67 | net A  -1.3 points | p = 4.7e-08
+  procedural         only v3 right   231 | only A2 right   227 | net A2  -0.1 points | p = 0.89
+  procedural         only v3 right   163 | only v4 right   111 | net v4  -0.9 points | p = 0.002
+  procedural         only v3 right   111 | only v4t right   229 | net v4t  +1.9 points | p = 1.5e-10
+  procedural         only A right   210 | only A2 right   286 | net A2  +1.2 points | p = 0.00074
+  procedural         only A right   149 | only v4 right   177 | net v4  +0.5 points | p = 0.13
+  procedural         only A right   104 | only v4t right   302 | net v4t  +3.2 points | p = 1.8e-23
+  procedural         only A2 right   290 | only v4 right   242 | net v4  -0.8 points | p = 0.041
+  procedural         only A2 right   107 | only v4t right   229 | net v4t  +2.0 points | p = 2.5e-11
+  procedural         only v4 right    91 | only v4t right   261 | net v4t  +2.8 points | p = 3.8e-20
+  localllama         only v3 right   112 | only A right   101 | net A  -0.6 points | p = 0.49
+  localllama         only v3 right   123 | only A2 right   157 | net A2  +1.7 points | p = 0.048
+  localllama         only v3 right   158 | only v4 right   127 | net v4  -1.6 points | p = 0.075
+  localllama         only v3 right   143 | only v4t right   169 | net v4t  +1.3 points | p = 0.16
+  localllama         only A right   114 | only A2 right   159 | net A2  +2.2 points | p = 0.0076
+  localllama         only A right   103 | only v4 right    83 | net v4  -1.0 points | p = 0.16
+  localllama         only A right   106 | only v4t right   143 | net v4t  +1.9 points | p = 0.022
+  localllama         only A2 right   199 | only v4 right   134 | net v4  -3.2 points | p = 0.00044
+  localllama         only A2 right   107 | only v4t right    99 | net v4t  -0.4 points | p = 0.63
+  localllama         only v4 right    94 | only v4t right   151 | net v4t  +2.9 points | p = 0.00033
+  ag_news            only v3 right    13 | only A right    17 | net A  +0.4 points | p = 0.58
+  ag_news            only v3 right    13 | only A2 right    23 | net A2  +1.0 points | p = 0.13
+  ag_news            only v3 right    18 | only v4 right    20 | net v4  +0.2 points | p = 0.87
+  ag_news            only v3 right    15 | only v4t right    24 | net v4t  +0.9 points | p = 0.2
+  ag_news            only A right     7 | only A2 right    13 | net A2  +0.6 points | p = 0.26
+  ag_news            only A right    11 | only v4 right     9 | net v4  -0.2 points | p = 0.82
+  ag_news            only A right     8 | only v4t right    13 | net v4t  +0.5 points | p = 0.38
+  ag_news            only A2 right    18 | only v4 right    10 | net v4  -0.8 points | p = 0.18
+  ag_news            only A2 right     3 | only v4t right     2 | net v4t  -0.1 points | p = 1
+  ag_news            only v4 right    11 | only v4t right    18 | net v4t  +0.7 points | p = 0.26
+  emotion            only v3 right    30 | only A right    40 | net A  +1.0 points | p = 0.28
+  emotion            only v3 right    32 | only v4 right    50 | net v4  +1.8 points | p = 0.06
+  emotion            only v3 right    31 | only v4t right    67 | net v4t  +3.6 points | p = 0.00035
+  emotion            only A right    27 | only v4 right    35 | net v4  +0.8 points | p = 0.37
+  emotion            only A right    28 | only v4t right    54 | net v4t  +2.6 points | p = 0.0054
+  emotion            only v4 right    28 | only v4t right    46 | net v4t  +1.8 points | p = 0.047
+  banking77          only A right    18 | only v4 right    13 | net v4  -0.5 points | p = 0.47
+  banking77          only A right    17 | only v4t right    20 | net v4t  +0.3 points | p = 0.74
+  banking77          only v4 right    15 | only v4t right    23 | net v4t  +0.8 points | p = 0.26
+  clinc150           only A right     1 | only v4 right     9 | net v4  +0.8 points | p = 0.021
+  clinc150           only A right     7 | only v4t right    13 | net v4t  +0.6 points | p = 0.26
+  clinc150           only v4 right     9 | only v4t right     7 | net v4t  -0.2 points | p = 0.8
+  index+heldout      only v3 right  1207 | only A right   725 | net A  -2.9 points | p = 3.8e-28
+  index+heldout      only v3 right  2251 | only A2 right  1346 | net A2  -5.5 points | p = 7.2e-52
+  index+heldout      only v3 right   511 | only v4 right  2570 | net v4 +12.6 points | p = 0
+  index+heldout      only v3 right   446 | only v4t right  2960 | net v4t +15.4 points | p = 0
+  index+heldout      only A right  1790 | only A2 right  1367 | net A2  -2.6 points | p = 5.4e-14
+  index+heldout      only A right   538 | only v4 right  3079 | net v4 +15.5 points | p = 0
+  index+heldout      only A right   435 | only v4t right  3431 | net v4t +18.3 points | p = 0
+  index+heldout      only A2 right   882 | only v4 right  3846 | net v4 +18.1 points | p = 0
+  index+heldout      only A2 right   382 | only v4t right  3801 | net v4t +20.9 points | p = 0
+  index+heldout      only v4 right   297 | only v4t right   752 | net v4t  +2.8 points | p = 4.4e-46
+
+Decision Index sample             v3           A          A2          v4         v4t
+INDEX (no HLE, BRIGHT)          49.6        52.7        55.9        53.1        61.4
+knowledge                       39.7        40.4        46.0        36.9        46.0
+language                        48.6        53.9        58.8        57.3        65.5
+retrieval                       59.6        65.3        68.3        59.0        67.5
+tools                           67.7        64.5        58.9        74.8        79.6
+arts                            24.6        35.1        43.6        33.0        45.4
+  BFCL                          81.0        75.0        44.0        96.0        96.0
+  ToolRet                       59.4        54.9        45.9        64.7        65.6
+  API-Bank                      89.0        89.0        89.0        89.0        89.0
+  BANKING77                     87.3        88.0        86.6        89.4        92.3
+  CLINC150+OOS                  93.9        94.3        94.8        91.5        92.0
+  Home appliance simulat        59.1        51.1        70.5        55.7        67.0
+  ContractNLI                   70.1        71.8        71.1        73.0        74.7
+  ANLI                          68.2        68.8        70.9        65.9        73.8
+  BPoMP                         55.2        80.2        94.7        86.8        95.7
+  Humicroedit                   61.0        61.0        65.0        60.0        71.0
+  POP909-CL                     15.3        17.4        29.5        12.6        22.6
+  cfcolor                       64.0        61.1        69.1        59.7        65.2
+  GPQA Diamond                  47.0        47.0        51.0        44.0        51.0
+  WinoGrande                    78.0        79.0        86.0        76.0        85.0
+  HellaSwag                     88.0        90.0        93.0        91.0        94.0
+  GSM8K                         62.0        65.0        65.0        60.0        68.0
+  ChessBench                    12.0        15.0        18.0        12.0        18.0
+  MuSR                          63.0        64.0        66.0        62.0        64.0
+  SATA-Bench                    26.0        25.0        14.0        11.0        13.0
+  Amazon ESCI                   43.2        61.8        51.7        42.3        54.8
+  ACOS                           5.4         8.2         5.9        26.4        31.5
+  FinEntity                     84.0        89.3        89.1        91.3        92.8
+  iSarcasmEval                  44.4        50.0        50.0        66.7        66.7
+  VAST                          51.1        56.6        71.9        58.6        69.6
+  NLI4CT                        64.1        76.1        86.0        72.9        84.8
+  CRUXEval                      64.0        60.0        72.0        56.0        70.0
+  CLadder                       69.0        68.0        73.0        66.0        72.0
+  Habermas Machine              41.0        48.0        39.0        42.0        47.0
+  PhishNChips phishing d        78.0        78.0        86.0        72.0        79.0
+  MMLU-Pro                      62.0        66.0        71.0        69.0        77.0
+  BBH fixed-option tasks        61.0        61.0        65.0        65.0        65.0
+  RAGTruth response-leve        86.8        83.5        82.9        80.5        84.6
+  HoVer claim verificati        60.0        63.0        70.0        65.0        71.0
+  When2Call MCQ                 68.0        72.0        80.0        77.0        87.0
+  New Yorker caption mat        67.0        72.0        71.0        66.0        71.0
